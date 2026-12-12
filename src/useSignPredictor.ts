@@ -1,11 +1,27 @@
 /// <reference types="vite/client" />
 import { useEffect, useState, type RefObject } from 'react';
-import '@mediapipe/hands';
+import handsScript from '@mediapipe/hands/hands.js?url';
 import type { Hands } from '@mediapipe/hands';
 import type { MockPrediction } from './types';
 
 const endpoint = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000/predict';
 const empty = () => ({ sign: null, confidence: 0 });
+
+// Load as a classic script. The package declares no side effects, so a bare
+// import can be removed during bundling even though it registers window.Hands.
+let loading: Promise<typeof Hands> | undefined;
+function loadHands() {
+  return loading ??= new Promise<typeof Hands>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = handsScript;
+    script.onload = () => resolve((window as unknown as { Hands: typeof Hands }).Hands);
+    script.onerror = () => {
+      loading = undefined;
+      reject(new Error('Cannot load hand tracking'));
+    };
+    document.head.append(script);
+  });
+}
 
 export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enabled: boolean) {
   const [prediction, setPrediction] = useState<MockPrediction>(empty);
@@ -61,17 +77,22 @@ export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enable
 
     void request();
     const health = setInterval(() => void request(), 5000);
-    // The legacy package registers its constructor on the browser global.
-    const hands = new (window as Window & typeof globalThis & { Hands: typeof Hands }).Hands({
-      locateFile: file => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file,
-    });
-    hands.setOptions({ maxNumHands: 1, modelComplexity: 1 });
-    hands.onResults(results => {
+    let hands: Hands;
+    async function initialize() {
+      const Constructor = await loadHands();
       if (signal.aborted) return;
-      const points = results.multiHandLandmarks?.[0];
-      if (!points) setPrediction(empty());
-      else void request(points.map(({ x, y, z }) => ({ x, y, z })));
-    });
+      hands = new Constructor({
+        locateFile: file => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file,
+      });
+      hands.setOptions({ maxNumHands: 1, modelComplexity: 1 });
+      hands.onResults(results => {
+        if (signal.aborted) return;
+        const points = results.multiHandLandmarks?.[0];
+        if (!points) setPrediction(empty());
+        else void request(points.map(({ x, y, z }) => ({ x, y, z })));
+      });
+      void frame();
+    }
 
     async function frame() {
       const video = ref.current;
@@ -90,12 +111,14 @@ export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enable
       }
       if (!signal.aborted) timer = window.setTimeout(frame, 150 - (performance.now() - start));
     }
-    void frame();
+    void initialize().catch(() => {
+      if (!signal.aborted) setError('Could not load hand tracking. Restart the camera.');
+    });
     return () => {
       controller.abort();
       clearInterval(health);
       clearTimeout(timer);
-      void Promise.resolve(processing).catch(() => {}).then(() => hands.close()).catch(() => {});
+      void Promise.resolve(processing).catch(() => {}).then(() => hands?.close()).catch(() => {});
     };
   }, [enabled, ref]);
 
