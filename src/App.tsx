@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { CameraStatus, MockPrediction } from './types.ts';
+import { CameraStatus, Prediction } from './types.ts';
 import { useSignPredictor } from './useSignPredictor';
 const mock = new URLSearchParams(location.search).get('mock') === '1';
-const CONFIDENCE_THRESHOLD = 0.7;
-const DEFAULT_HOLD_DURATION_MS = 1000;
+import { recognition } from './config';
+import { advance, initialHold } from './hold';
 
 const MOCK_PHRASES = ['SIGNIFY', 'HELLO', 'WORLD', 'FAST'];
 
@@ -82,7 +82,7 @@ export default function App() {
   }, [startCamera, stopCamera]);
 
   const live = useSignPredictor(videoRef, !mock && cameraStatus === 'connected');
-  const [simulated, setPrediction] = useState<MockPrediction>({
+  const [simulated, setPrediction] = useState<Prediction>({
     sign: null,
     confidence: 0,
   });
@@ -90,7 +90,7 @@ export default function App() {
   const prediction = mock ? simulated : live.prediction;
   const [isMockStreamRunning, setIsMockStreamRunning] = useState<boolean>(true);
   const [forceLowConfidence, setForceLowConfidence] = useState<boolean>(false);
-  const [holdDurationMs, setHoldDurationMs] = useState<number>(DEFAULT_HOLD_DURATION_MS);
+  const [holdDurationMs, setHoldDurationMs] = useState<number>(recognition.holdMs);
 
   const mockStateRef = useRef<{
     phraseIndex: number;
@@ -100,11 +100,11 @@ export default function App() {
   }>({
     phraseIndex: 0,
     charIndex: 0,
-    holdTicksRemaining: 5,
+    holdTicksRemaining: 14,
     pauseTicksRemaining: 0,
   });
 
-  const getNextMockPrediction = useCallback((): MockPrediction => {
+  const getNextPrediction = useCallback((): Prediction => {
     if (forceLowConfidence) {
       return {
         sign: 'A',
@@ -133,43 +133,41 @@ export default function App() {
       state.phraseIndex += 1;
       state.pauseTicksRemaining = 4;
     } else {
-      state.pauseTicksRemaining = 2;
+      state.pauseTicksRemaining = 3;
     }
-    state.holdTicksRemaining = 6;
+    state.holdTicksRemaining = 14;
 
     return { sign: null, confidence: 0.2 };
   }, [forceLowConfidence]);
 
+  const manual = useRef<string | null>(null);
   useEffect(() => {
-    if (!mock || !isMockStreamRunning) return;
+    if (!mock) return;
 
     const interval = setInterval(() => {
-      const next = getNextMockPrediction();
+      const next = isMockStreamRunning ? getNextPrediction()
+        : { sign: manual.current, confidence: forceLowConfidence ? 0.52 : 0.95 };
       setPrediction(next);
-    }, 200);
+    }, recognition.intervalMs);
 
     return () => clearInterval(interval);
-  }, [isMockStreamRunning, getNextMockPrediction]);
+  }, [isMockStreamRunning, getNextPrediction, forceLowConfidence]);
 
   const handleManualHold = (sign: string) => {
+    manual.current = sign;
     setIsMockStreamRunning(false);
-    setPrediction({
-      sign,
-      confidence: forceLowConfidence ? 0.52 : 0.95,
-    });
   };
 
   const handleManualRelease = () => {
-    setPrediction({ sign: null, confidence: 0 });
+    manual.current = null;
   };
 
-  const [progress, setProgress] = useState<number>(0);
+  const [hold, setHold] = useState(initialHold);
+  const { progress } = hold;
   const [messageBuffer, setMessageBuffer] = useState<string>('');
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
-  const candidateRef = useRef<string | null>(null);
-  const holdStartTimeRef = useRef<number>(0);
-  const isCommittedRef = useRef<boolean>(false);
+  const current = useRef(initialHold);
   const lockedNoticeTimeoutRef = useRef<number | null>(null);
 
   const commitLetter = useCallback((letter: string) => {
@@ -185,52 +183,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const isConfidenceValid = prediction.confidence >= CONFIDENCE_THRESHOLD;
-    const currentSign = prediction.sign;
-
-    if (!isConfidenceValid || !currentSign) {
-      candidateRef.current = null;
-      isCommittedRef.current = false;
-      setProgress(0);
-      return;
+    const previous = current.current;
+    const next = !mock && (cameraStatus !== 'connected' || live.status !== 'live')
+      ? initialHold : advance(previous, prediction, performance.now(), holdDurationMs);
+    if (next.sign && next.committed && (!previous.committed || previous.sign !== next.sign)) {
+      commitLetter(next.sign);
     }
+    current.current = next;
+    setHold(next);
+    // Drop stale progress even when the camera or network stops delivering samples.
+    const timer = setTimeout(() => {
+      current.current = initialHold;
+      setHold(initialHold);
+    }, recognition.intervalMs + recognition.graceMs + recognition.jitterMs);
+    return () => clearTimeout(timer);
+  }, [prediction, cameraStatus, live.status, holdDurationMs, commitLetter]);
 
-    if (currentSign !== candidateRef.current) {
-      candidateRef.current = currentSign;
-      holdStartTimeRef.current = performance.now();
-      isCommittedRef.current = false;
-      setProgress(0);
-    }
-  }, [prediction]);
-
-  useEffect(() => {
-    let animationFrameId: number;
-
-    const tick = () => {
-      const candidate = candidateRef.current;
-
-      if (candidate && !isCommittedRef.current) {
-        const elapsed = performance.now() - holdStartTimeRef.current;
-        const currentProgress = Math.min(100, Math.floor((elapsed / holdDurationMs) * 100));
-        setProgress(currentProgress);
-
-        if (elapsed >= holdDurationMs) {
-          isCommittedRef.current = true;
-          setProgress(100);
-          commitLetter(candidate);
-        }
-      } else if (candidate && isCommittedRef.current) {
-        setProgress(100);
-      } else {
-        setProgress(0);
-      }
-
-      animationFrameId = requestAnimationFrame(tick);
-    };
-
-    animationFrameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [holdDurationMs, commitLetter]);
+  useEffect(() => () => {
+    if (lockedNoticeTimeoutRef.current) clearTimeout(lockedNoticeTimeoutRef.current);
+  }, []);
 
   const handleClearBuffer = () => {
     setMessageBuffer('');
@@ -275,7 +246,7 @@ export default function App() {
   };
 
   const isConfidenceTooLow =
-    prediction.sign !== null && prediction.confidence < CONFIDENCE_THRESHOLD;
+    prediction.sign !== null && prediction.confidence < recognition.confidence;
 
   return (
     <div
@@ -334,7 +305,7 @@ export default function App() {
               {prediction.sign === null
                 ? 'CONFIDENCE: IDLE'
                 : isConfidenceTooLow
-                ? `CONFIDENCE: ${(prediction.confidence * 100).toFixed(0)}% (TOO LOW <70%)`
+                ? `CONFIDENCE: ${(prediction.confidence * 100).toFixed(0)}% (TOO LOW <${recognition.confidence * 100}%)`
                 : `CONFIDENCE: ${(prediction.confidence * 100).toFixed(0)}% (OK)`}
             </div>
           </div>
@@ -423,9 +394,9 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase sm:text-xs">
                   <div className="flex items-center gap-2">
                     <span className="text-slate-300">Hold Timer:</span>
-                    {candidateRef.current ? (
+                    {hold.sign ? (
                       <span className="text-slate-100">
-                        Holding &quot;{candidateRef.current}&quot; ({progress}%)
+                        Holding &quot;{hold.sign}&quot; ({progress}%)
                       </span>
                     ) : (
                       <span className="text-slate-400">Idle (Hold sign to confirm)</span>
@@ -441,7 +412,7 @@ export default function App() {
                   <div
                     id="hold-timer-bar"
                     className={`h-full transition-all duration-75 ${
-                      isCommittedRef.current
+                      hold.committed
                         ? 'bg-emerald-500'
                         : isConfidenceTooLow
                         ? 'bg-rose-400'
@@ -450,8 +421,8 @@ export default function App() {
                     style={{ width: `${progress}%` }}
                   />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-[10px] font-bold uppercase text-slate-100">
-                    {isCommittedRef.current
-                      ? `LOCKED: ${candidateRef.current}`
+                    {hold.committed
+                      ? `LOCKED: ${hold.sign}`
                       : progress > 0
                       ? `${progress}%`
                       : 'HOLD SIGN TO CONFIRM'}
@@ -624,6 +595,8 @@ export default function App() {
                       key={letter}
                       onMouseDown={() => handleManualHold(letter)}
                       onMouseUp={handleManualRelease}
+                      onMouseLeave={handleManualRelease}
+                      onTouchCancel={handleManualRelease}
                       onTouchStart={() => handleManualHold(letter)}
                       onTouchEnd={handleManualRelease}
                       className="rounded-xl border border-slate-600 bg-slate-800 px-1 py-2 font-mono text-sm font-black text-slate-100 shadow-sm transition hover:bg-slate-700 active:bg-sky-400 active:text-slate-950"
@@ -644,3 +617,4 @@ export default function App() {
     </div>
   );
 }
+

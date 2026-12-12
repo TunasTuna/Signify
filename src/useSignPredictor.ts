@@ -1,14 +1,15 @@
 /// <reference types="vite/client" />
 import { useEffect, useState, type RefObject } from 'react';
 import '@mediapipe/hands';
+import { recognition } from './config';
 import type { Hands } from '@mediapipe/hands';
-import type { MockPrediction } from './types';
+import type { Prediction } from './types';
 
 const endpoint = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000/predict';
 const empty = () => ({ sign: null, confidence: 0 });
 
 export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enabled: boolean) {
-  const [prediction, setPrediction] = useState<MockPrediction>(empty);
+  const [prediction, setPrediction] = useState<Prediction>(empty);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
 
@@ -88,7 +89,7 @@ export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enable
         }
         return;
       }
-      if (!signal.aborted) timer = window.setTimeout(frame, 150 - (performance.now() - start));
+      if (!signal.aborted) timer = window.setTimeout(frame, recognition.intervalMs - (performance.now() - start));
     }
     void frame();
     return () => {

@@ -1,4 +1,4 @@
-export interface MockPrediction {
+export interface Prediction {
   sign: string | null;
   confidence: number;
 }

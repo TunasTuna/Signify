@@ -40,6 +40,8 @@ The frontend sends **hand landmarks**, not raw frames — MediaPipe runs client-
 
 ## Error responses
 
+FastAPI rejects malformed bodies and incorrect counts with HTTP 422 and a detail field. The browser skips requests when no hand is detected. The following are recognized application errors, including a reserved no-hand response.
+
 ```json
 { "error": "no_hand_detected" }
 ```
@@ -51,7 +53,7 @@ Frontend should treat any non-200 response, a timeout, or an `error` field as "n
 
 ## Confidence threshold
 
-Frontend treats predictions below **0.75 confidence** as "not confident enough to count toward the hold timer." This number is a starting point — tune together once real model accuracy is known (Phase 6).
+At least 3 of the last 5 samples must agree at confidence **0.70** or higher. This preserves the existing UI cutoff. Missing and uncertain samples abstain. A 300 ms grace period tolerates brief flicker during the 1000 ms hold. Only a fresh matching vote can confirm. See [configuration](src/config.ts).
 
 ## Open items (fill in once decided)
 
