@@ -36,8 +36,13 @@ Built as a two-person portfolio project: computer vision and backend by [TunasTu
 The classifier is trained on the [ASL Alphabet dataset](https://www.kaggle.com/datasets/grassknoted/asl-alphabet), with MediaPipe used to extract hand landmarks from each training image rather than training directly on pixels. This keeps the model small and fast enough to run in real time on CPU.
 
 - **Input:** 63 values (21 landmarks × x, y, z), normalized for translation and scale so hand position/distance from camera doesn't affect predictions
-- **Validation accuracy:** 99.18% overall
-- Letters involving heavy finger occlusion (M, N) are the hardest to classify, both in the dataset and in practice — this is a known limitation of static-image hand landmark detection, not specific to this model
+## Limitations
+
+The reported 99.18% validation accuracy comes from a visually homogeneous
+dataset. Webcam performance can be lower across signers, lighting and
+backgrounds. M and N can be difficult to distinguish. J and Z involve motion
+in ASL, while this classifier sees a single pose at a time. Signify supports
+fingerspelling only.
 
 ## Project structure
 
@@ -66,35 +71,25 @@ signify/
 
 You'll need the backend and frontend running at the same time, in separate terminals.
 
-**Backend**
+Use Python 3.11 in an activated virtual environment and Node 24.
+See the [contributor guide](CONTRIBUTING.md) for setup, tests and optional
+training. The bundled model works without retraining.
 
-```bash
-cd backend
-pip install -r requirements.txt
-cp .env.example .env   # then edit MODEL_PATH / CORS_ORIGINS if needed
-uvicorn main:app --reload --port 8000
-```
+**Backend** from the repository root
 
-**Frontend**
+    python -m pip install -r backend/requirements.txt
+    python -m uvicorn main:app --app-dir backend --reload --port 8000
 
-```bash
-npm install
-echo "VITE_BACKEND_URL=http://127.0.0.1:8000/predict" > .env
-npm run dev
-```
+**Frontend** from the repository root
 
-Open the URL Vite prints (typically `http://localhost:5173`), allow camera access, and start spelling.
+    npm ci
+    npm run dev
 
-### Retraining the model
-
-The trained checkpoint (`backend/model/model.pt`) is committed to the repo, so you don't need to retrain anything to run the app. If you want to reproduce or retrain it:
-
-```bash
-cd ml
-pip install -r requirements.txt
-python extract_landmarks.py --data_dir path/to/asl_alphabet_train --out landmarks.csv
-python train_classifier.py --data landmarks.csv --out ../backend/model/model.pt
-```
+Open [localhost on port 3000](http://localhost:3000), allow camera access and
+check for a live backend. Hold a sign until it locks. Lower your hand before
+repeating the same letter. Select Speak Message to read the buffer aloud.
+The browser loads tracking assets from jsDelivr and sends landmarks to the
+configured prediction service. See [.env.example](.env.example) for overrides.
 
 ## API contract
 
@@ -102,7 +97,7 @@ The frontend/backend interface is documented in [`CONTRACT.md`](./CONTRACT.md) �
 
 ## Status
 
-Actively in development. Core pipeline (webcam → landmarks → prediction → confirm → speak) is working end to end. Currently in integration testing and polish.
+Experimental. Live prediction is the default. Developers can open the simulator with `?mock=1`. Real-world evaluation is ongoing.
 
 ## License
 
