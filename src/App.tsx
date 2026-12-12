@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { CameraStatus, MockPrediction } from './types.ts';
-
+import { useSignPredictor } from './useSignPredictor';
+const mock = new URLSearchParams(location.search).get('mock') === '1';
 const CONFIDENCE_THRESHOLD = 0.7;
 const DEFAULT_HOLD_DURATION_MS = 1000;
 
@@ -21,7 +22,9 @@ export default function App() {
     document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light';
   }, [isDarkMode]);
 
+  const generation = useRef(0);
   const startCamera = useCallback(async () => {
+    const id = ++generation.current;
     setCameraStatus('requesting');
     setCameraErrorMsg('');
     try {
@@ -36,20 +39,31 @@ export default function App() {
         },
         audio: false,
       });
+      if (generation.current !== id) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       streamRef.current = stream;
+      stream.getVideoTracks()[0].onended = () => {
+        if (generation.current === id) stopCamera();
+      };
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
       setCameraStatus('connected');
     } catch (err: unknown) {
-      console.warn('Webcam access error:', err);
+      if (generation.current !== id) return;
       const msg = err instanceof Error ? err.message : 'Webcam permission denied or unavailable';
       setCameraStatus('error');
-      setCameraErrorMsg(msg);
+      setCameraErrorMsg(err instanceof DOMException && err.name === 'NotAllowedError'
+        ? 'Camera permission denied. Allow camera access in your browser and retry.'
+        : err instanceof DOMException && err.name === 'NotFoundError'
+        ? 'Camera not found. Connect a webcam and retry.' : msg);
     }
   }, []);
 
   const stopCamera = useCallback(() => {
+    generation.current++;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -67,11 +81,13 @@ export default function App() {
     };
   }, [startCamera, stopCamera]);
 
-  const [prediction, setPrediction] = useState<MockPrediction>({
+  const live = useSignPredictor(videoRef, !mock && cameraStatus === 'connected');
+  const [simulated, setPrediction] = useState<MockPrediction>({
     sign: null,
     confidence: 0,
   });
 
+  const prediction = mock ? simulated : live.prediction;
   const [isMockStreamRunning, setIsMockStreamRunning] = useState<boolean>(true);
   const [forceLowConfidence, setForceLowConfidence] = useState<boolean>(false);
   const [holdDurationMs, setHoldDurationMs] = useState<number>(DEFAULT_HOLD_DURATION_MS);
@@ -125,7 +141,7 @@ export default function App() {
   }, [forceLowConfidence]);
 
   useEffect(() => {
-    if (!isMockStreamRunning) return;
+    if (!mock || !isMockStreamRunning) return;
 
     const interval = setInterval(() => {
       const next = getNextMockPrediction();
@@ -283,7 +299,7 @@ export default function App() {
                 {isDarkMode ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
               </button>
               <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-200">
-                Frontend
+                {mock ? 'Simulator' : 'Backend: ' + live.status}
               </span>
             </div>
             <p className="mt-1 font-mono text-[11px] text-slate-300 sm:text-xs">
@@ -342,7 +358,7 @@ export default function App() {
                     </button>
                   ) : (
                     <button
-                      id="btn-start-camera"
+                      disabled={cameraStatus === "requesting"} id="btn-start-camera"
                       onClick={startCamera}
                       className="rounded-xl border border-sky-500/60 bg-sky-500/80 px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase text-slate-950 transition hover:bg-sky-400"
                     >
@@ -517,10 +533,10 @@ export default function App() {
             <div className="space-y-4 rounded-[26px] border border-[#1a2d41] bg-[#071b2b]/80 p-4 shadow-[0_0_30px_rgba(44,96,146,0.12)]">
               <div className="flex items-center justify-between border-b border-slate-700/80 pb-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-300">
-                  2. Mock Backend Simulator
+                  2. {mock ? 'Mock Backend Simulator' : 'Live Predictions'}
                 </span>
                 <span className="font-mono text-[10px] font-semibold text-slate-400">
-                  {isMockStreamRunning ? '[STREAMING]' : '[PAUSED]'}
+                  {mock ? (isMockStreamRunning ? '[STREAMING]' : '[PAUSED]') : live.status}
                 </span>
               </div>
 
@@ -547,6 +563,7 @@ export default function App() {
                 </div>
               </div>
 
+              {!mock ? <p role="status" className="text-sm text-slate-300">{live.error || (live.status === 'unreachable' ? 'Backend unreachable. Check the service and connection. Retrying automatically.' : 'Hold a sign steady to confirm. Lower your hand between repeated letters.')}</p> : (<>
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -619,6 +636,7 @@ export default function App() {
                   Tip: Hold down any letter button above to fill the hold bar and lock it in.
                 </p>
               </div>
+              </>)}
             </div>
           </section>
         </div>

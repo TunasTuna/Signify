@@ -13,6 +13,7 @@ Then POST to http://localhost:8000/predict with a JSON body like:
 """
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -23,8 +24,8 @@ from predict import SignPredictor
 
 load_dotenv()
 
-MODEL_PATH = os.getenv("MODEL_PATH", "model.pt")
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+MODEL_PATH = os.getenv("MODEL_PATH", str(Path(__file__).parent / "model" / "model.pt"))
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173").split(",")
 
 app = FastAPI(title="Signify Backend")
 
