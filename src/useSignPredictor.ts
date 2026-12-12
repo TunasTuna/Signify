@@ -1,153 +1,128 @@
-/**
- * useSignPredictor.ts
- *
- * Runs MediaPipe Hands on a live <video> element in the browser, extracts the
- * 21-point landmark set per CONTRACT.md, and sends it to the Signify backend
- * on a fixed interval. Returns a `prediction` object in the same shape as the
- * MockPrediction type already used in App.tsx, so it's a drop-in replacement
- * for getNextMockPrediction() — no changes needed to the hold-timer or buffer
- * logic downstream.
- *
- * Usage in App.tsx:
- *
- *   import { useSignPredictor } from './useSignPredictor';
- *
- *   // Replace the mock stream effect with:
- *   const { prediction, isConnected, error } = useSignPredictor(videoRef, {
- *     enabled: cameraStatus === 'connected',
- *   });
- *
- * Requires: npm install @mediapipe/hands @mediapipe/camera_utils
- */
+/// <reference types="vite/client" />
+import { useEffect, useState, type RefObject } from 'react';
+import handsScript from '@mediapipe/hands/hands.js?url';
+import type { Hands } from '@mediapipe/hands';
+import type { MockPrediction } from './types';
 
-import { useEffect, useRef, useState } from 'react';
-import { Hands, Results as HandsResults } from '@mediapipe/hands';
+const endpoint = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000/predict';
+const empty = () => ({ sign: null, confidence: 0 });
 
-// -----------------------------------------------------------------------------
-// Config — adjust these to match CONTRACT.md if it changes
-// -----------------------------------------------------------------------------
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000/predict';
-const SEND_INTERVAL_MS = 150; // matches CONTRACT.md's starting interval
-
-export interface SignPrediction {
-  sign: string | null;
-  confidence: number;
+// Load as a classic script. The package declares no side effects, so a bare
+// import can be removed during bundling even though it registers window.Hands.
+let loading: Promise<typeof Hands> | undefined;
+function loadHands() {
+  return loading ??= new Promise<typeof Hands>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = handsScript;
+    script.onload = () => resolve((window as unknown as { Hands: typeof Hands }).Hands);
+    script.onerror = () => {
+      loading = undefined;
+      reject(new Error('Cannot load hand tracking'));
+    };
+    document.head.append(script);
+  });
 }
 
-interface UseSignPredictorOptions {
-  enabled: boolean; // pass cameraStatus === 'connected' — don't run MediaPipe on a dead feed
-}
-
-interface UseSignPredictorResult {
-  prediction: SignPrediction;
-  isConnected: boolean; // whether the backend is currently reachable
-  error: string | null;
-}
-
-export function useSignPredictor(
-  videoRef: React.RefObject<HTMLVideoElement | null>,
-  { enabled }: UseSignPredictorOptions
-): UseSignPredictorResult {
-  const [prediction, setPrediction] = useState<SignPrediction>({ sign: null, confidence: 0 });
-  const [isConnected, setIsConnected] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const handsRef = useRef<Hands | null>(null);
-  const lastSendTimeRef = useRef<number>(0);
-  const inFlightRef = useRef<boolean>(false); // avoid overlapping requests if backend is slow
+export function useSignPredictor(ref: RefObject<HTMLVideoElement | null>, enabled: boolean) {
+  const [prediction, setPrediction] = useState<MockPrediction>(empty);
+  const [status, setStatus] = useState('idle');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!enabled || !videoRef.current) {
-      return;
+    setPrediction(empty());
+    setStatus(enabled ? 'checking' : 'idle');
+    setError('');
+    if (!enabled) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let busy = false;
+    let retryAt = 0;
+    let timer = 0;
+    let processing: Promise<void> | undefined;
+
+    async function request(landmarks?: Point[]) {
+      if (busy || signal.aborted || Date.now() < retryAt) return;
+      busy = true;
+      const timeout = new AbortController();
+      const deadline = setTimeout(() => timeout.abort(), 3000);
+      try {
+        const response = await fetch(landmarks ? endpoint : endpoint.replace(/\/predict$/, '/health'), {
+          signal: AbortSignal.any([signal, timeout.signal]),
+          ...(landmarks && {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ landmarks }),
+          }),
+        });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (signal.aborted) return;
+        if (landmarks) {
+          setPrediction(!data.error && /^[A-Z]$/.test(data.predicted_sign) &&
+            typeof data.confidence === 'number' && data.confidence >= 0 && data.confidence <= 1
+            ? { sign: data.predicted_sign, confidence: data.confidence } : empty());
+        } else if (data.status !== 'ok') throw new Error();
+        setStatus('live');
+      } catch {
+        if (signal.aborted) return;
+        setStatus('unreachable');
+        setPrediction(empty());
+        retryAt = Date.now() + 5000;
+      } finally {
+        clearTimeout(deadline);
+        busy = false;
+      }
     }
 
-    const hands = new Hands({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
-    });
+    void request();
+    const health = setInterval(() => void request(), 5000);
+    let hands: Hands;
+    async function initialize() {
+      const Constructor = await loadHands();
+      if (signal.aborted) return;
+      hands = new Constructor({
+        locateFile: file => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file,
+      });
+      hands.setOptions({ maxNumHands: 1, modelComplexity: 1 });
+      hands.onResults(results => {
+        if (signal.aborted) return;
+        const points = results.multiHandLandmarks?.[0];
+        if (!points) setPrediction(empty());
+        else void request(points.map(({ x, y, z }) => ({ x, y, z })));
+      });
+      void frame();
+    }
 
-    hands.setOptions({
-      maxNumHands: 1, // fingerspelling only needs one hand
-      modelComplexity: 1,
-      minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5,
-    });
-
-    hands.onResults(async (results: HandsResults) => {
-      const now = performance.now();
-
-      // Throttle: only send to the backend every SEND_INTERVAL_MS, not every frame
-      if (now - lastSendTimeRef.current < SEND_INTERVAL_MS) {
-        return;
-      }
-      if (inFlightRef.current) {
-        return; // previous request still pending, skip this frame
-      }
-
-      const landmarks = results.multiHandLandmarks?.[0];
-      if (!landmarks) {
-        // No hand detected this frame — treat like a "no sign" frame, same as
-        // the mock stream's pause state. Don't hit the backend for empty frames.
-        setPrediction({ sign: null, confidence: 0 });
-        return;
-      }
-
-      lastSendTimeRef.current = now;
-      inFlightRef.current = true;
-
+    async function frame() {
+      const video = ref.current;
+      const start = performance.now();
       try {
-        const body = {
-          landmarks: landmarks.map((lm) => ({ x: lm.x, y: lm.y, z: lm.z })),
-        };
-
-        const response = await fetch(BACKEND_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Backend returned ${response.status}`);
+        if (video && video.readyState >= 2) {
+          processing = hands.send({ image: video });
+          await processing;
         }
-
-        const data = await response.json();
-
-        if (data.error) {
-          // Matches CONTRACT.md's error shape: {"error": "no_hand_detected" | "invalid_landmarks"}
-          setPrediction({ sign: null, confidence: 0 });
-        } else {
-          setPrediction({ sign: data.predicted_sign, confidence: data.confidence });
+      } catch {
+        if (!signal.aborted) {
+          setPrediction(empty());
+          setError('Hand tracking failed. Check your connection and restart the camera.');
         }
-
-        setIsConnected(true);
-        setError(null);
-      } catch (err) {
-        console.warn('Prediction request failed:', err);
-        setIsConnected(false);
-        setError(err instanceof Error ? err.message : 'Could not reach the recognizer');
-        setPrediction({ sign: null, confidence: 0 }); // don't let a stale prediction sit on screen
-      } finally {
-        inFlightRef.current = false;
+        return;
       }
+      if (!signal.aborted) timer = window.setTimeout(frame, 150 - (performance.now() - start));
+    }
+    void initialize().catch(() => {
+      if (!signal.aborted) setError('Could not load hand tracking. Restart the camera.');
     });
-
-    handsRef.current = hands;
-
-    // Feed video frames into MediaPipe on every animation frame
-    let animationFrameId: number;
-    const processFrame = async () => {
-      if (videoRef.current && videoRef.current.readyState >= 2) {
-        await hands.send({ image: videoRef.current });
-      }
-      animationFrameId = requestAnimationFrame(processFrame);
-    };
-    animationFrameId = requestAnimationFrame(processFrame);
-
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      hands.close();
-      handsRef.current = null;
+      controller.abort();
+      clearInterval(health);
+      clearTimeout(timer);
+      void Promise.resolve(processing).catch(() => {}).then(() => hands?.close()).catch(() => {});
     };
-  }, [enabled, videoRef]);
+  }, [enabled, ref]);
 
-  return { prediction, isConnected, error };
+  return { prediction, status, error };
 }
+
+type Point = { x: number; y: number; z: number };
