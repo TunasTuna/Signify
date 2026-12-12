@@ -14,7 +14,6 @@ Standalone usage (for a quick sanity check against a few rows of landmarks.csv):
 import argparse
 
 import numpy as np
-import pandas as pd
 import torch
 import torch.nn as nn
 
@@ -88,6 +87,8 @@ class SignPredictor:
 
 
 def main():
+    import pandas as pd
+
     parser = argparse.ArgumentParser(description="Quick sanity check for the trained model.")
     parser.add_argument("--model", default="model.pt")
     parser.add_argument("--data", default="landmarks.csv", help="landmarks.csv to sample test rows from")
