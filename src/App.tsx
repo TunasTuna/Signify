@@ -4,7 +4,10 @@ import { recognition } from './config';
 import { advance, initialHold, cancelHold } from './hold';
 import { characterCount, editMessage } from './message';
 import { useSpeech } from './useSpeech';
-import { Moon, Sun } from 'lucide-react';
+import {
+  ArrowLeftRight, CircleHelp, Delete, Hand, Maximize, Minimize, Moon, Scan, Space, Square, Sun, Trash2,
+  Undo2, Video, VideoOff, Volume2, X,
+} from 'lucide-react';
 import { CameraStatus, Prediction } from './types.ts';
 import { useSignPredictor } from './useSignPredictor';
 const mock = new URLSearchParams(location.search).get('mock') === '1';
@@ -18,6 +21,9 @@ export default function App() {
     },
   );
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [fitFrame, setFitFrame] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [swapped, setSwapped] = useState(false);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>('idle');
   const [cameraErrorMsg, setCameraErrorMsg] = useState<string>('');
@@ -41,8 +47,8 @@ export default function App() {
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          width: { ideal: 640 },
-          height: { ideal: 480 },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
           facingMode: 'user',
         },
         audio: false,
@@ -82,15 +88,22 @@ export default function App() {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    setExpanded(false);
     setCameraStatus('idle');
   }, []);
 
+  useEffect(() => stopCamera, [stopCamera]);
+
   useEffect(() => {
-    startCamera();
-    return () => {
-      stopCamera();
-    };
-  }, [startCamera, stopCamera]);
+    if (!expanded) return;
+    function restore(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !document.querySelector('#instructions:popover-open')) {
+        setExpanded(false);
+      }
+    }
+    window.addEventListener('keydown', restore);
+    return () => window.removeEventListener('keydown', restore);
+  }, [expanded]);
 
   const live = useSignPredictor(videoRef, !mock && cameraStatus === 'connected');
   const [simulated, setPrediction] = useState<Prediction>({
@@ -235,380 +248,212 @@ export default function App() {
   const { progress } = hold;
   const isSpeaking = speech.speaking;
   const isConfidenceTooLow = prediction.sign !== null && prediction.confidence < recognition.confidence;
-  const guidance = !mock && cameraStatus === 'requesting' ? 'Waiting for permission'
-    : !mock && cameraStatus !== 'connected' ? 'Camera off'
-    : !mock && live.error ? 'Prediction paused'
+  const connected = cameraStatus === 'connected';
+  const requesting = cameraStatus === 'requesting';
+  const cameraFailed = cameraStatus === 'error';
+  const fitLabel = fitFrame ? 'Fill preview' : 'Fit frame';
+  const expandLabel = expanded ? 'Show message' : 'Expand camera';
+  const themeLabel = isDarkMode ? 'Switch to light mode' : 'Switch to dark mode';
+  const blocked = hold.blocked && hold.blocked === prediction.sign;
+  const feedback = !mock && live.error ? 'Prediction paused'
     : isConfidenceTooLow ? 'Adjust your hand'
-    : hold.blocked && hold.blocked === prediction.sign ? 'Lower your hand to repeat'
-    : hold.sign ? `Holding ${hold.sign}`
+    : added ? `Added ${added}`
+    : blocked ? 'Lower your hand'
     : mock && !manual && !isMockStreamRunning ? 'Simulator paused'
-    : 'Hold a sign steady';
+    : prediction.sign ? 'Hold steady'
+    : live.status === 'checking' ? 'Connecting…'
+    : 'Show one hand';
+  const percentage = Math.round(prediction.confidence * 100);
 
   return (
-    <div
-      className="signify-theme min-h-screen bg-white text-slate-900 p-4 sm:p-6 lg:p-8"
-      data-theme={isDarkMode ? 'dark' : 'light'}
-    >
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-[#1a2d41] bg-[#071b2b]/85 p-4 shadow-[0_0_36px_rgba(53,122,179,0.15)] backdrop-blur-sm sm:p-5">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-black tracking-[-0.04em] text-white sm:text-3xl">Signify</h1>
-              <button
-                id="btn-theme-toggle"
-                type="button"
-                onClick={() => setIsDarkMode((current) => !current)}
-                aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
-                aria-pressed={isDarkMode}
-                title={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
-                className="rounded-full border border-slate-300 bg-white p-2 text-slate-700 transition hover:bg-slate-100"
-              >
-                {isDarkMode ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
-              </button>
-              <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-200">
-                {mock ? 'Simulator' : live.status === 'tracking failed' ? 'Tracking failed' : 'Backend: ' + live.status}
-              </span>
-            </div>
-            <p className="mt-1 font-mono text-[11px] text-slate-300 sm:text-xs">
-              Sign Language Fingerspelling Translator &middot; Confirm-by-Hold Engine
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-xs">
-            <div
-              id="camera-status-indicator"
-              className={`rounded-full border px-2.5 py-1.5 font-semibold uppercase ${
-                cameraStatus === 'connected'
-                  ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                  : cameraStatus === 'requesting'
-                  ? 'border-amber-400/30 bg-amber-500/10 text-amber-300'
-                  : 'border-slate-500/30 bg-slate-500/10 text-slate-300'
-              }`}
-            >
-              CAM: {cameraStatus === 'connected' ? 'CONNECTED' : cameraStatus.toUpperCase()}
-            </div>
-
-            <div
-              id="confidence-status-indicator"
-              className={`rounded-full border px-2.5 py-1.5 font-semibold uppercase ${
-                prediction.sign === null
-                  ? 'border-slate-600/40 bg-slate-500/10 text-slate-400'
-                  : isConfidenceTooLow
-                  ? 'border-rose-400/30 bg-rose-500/10 text-rose-300'
-                  : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-              }`}
-            >
-              {prediction.sign === null
-                ? 'CONFIDENCE: IDLE'
-                : isConfidenceTooLow
-                ? `CONFIDENCE: ${(prediction.confidence * 100).toFixed(0)}% (LOW)`
-                : `CONFIDENCE: ${(prediction.confidence * 100).toFixed(0)}% (OK)`}
-            </div>
-          </div>
+    <main className="signify" data-theme={isDarkMode ? 'dark' : 'light'}>
+      <div className="practice">
+        <header>
+          <h1><span className="mark"><Hand size={24} /></span>Signify</h1>
+          {expanded && isSpeaking && (
+            <button className="stop-speech" onClick={speech.stop} aria-label="Stop speaking" title="Stop speaking">
+              <Square fill="currentColor" /><span>Stop speaking</span>
+            </button>
+          )}
+          {connected && (
+            <button onClick={() => setFitFrame(value => !value)} aria-label={fitLabel} title={fitLabel}>
+              <Scan /><span>{fitLabel}</span>
+            </button>
+          )}
+          <button className="help-trigger" aria-label="How to use" popoverTarget="instructions">
+            <CircleHelp /><span>How to use</span>
+          </button>
+          <button id="btn-theme-toggle" className="icon-button" onClick={() => setIsDarkMode(!isDarkMode)}
+            aria-label={themeLabel} title={themeLabel}>
+            {isDarkMode ? <Sun /> : <Moon />}
+          </button>
         </header>
+        <aside id="instructions" popover="auto" aria-labelledby="instructions-title">
+          <div className="row">
+            <h2 id="instructions-title">ASL fingerspelling</h2>
+            <button className="icon-button" popoverTarget="instructions" popoverTargetAction="hide"
+              aria-label="Close instructions"><X /></button>
+          </div>
+          <ol>
+            <li>Start the camera and allow access. Keep one hand in view.</li>
+            <li>Check the predicted letter. Hold it steady until the bar fills and the letter appears in your message.</li>
+            <li>Lower your hand between repeated letters. Edit the text, then choose Speak message to hear it.</li>
+          </ol>
+          <p>Choose Fit frame if your hand gets cut off. The arrows move the prediction to the other side. Expand the camera to hide your message. Press Escape or choose Show message to return.</p>
+          <p>Signify reads individual handshapes. It can’t follow the motion in J or Z.</p>
+          <p>Video stays on your device. Only hand coordinates go to the prediction service.</p>
+          <dl>
+            <div><dt>Prediction service</dt><dd>{mock ? 'Simulator' : live.status}</dd></div>
+            <div><dt>Hold time</dt><dd>{holdDurationMs / 1000} s</dd></div>
+            <div><dt>Model confidence</dt><dd>{prediction.sign ? prediction.confidence.toFixed(2) : '—'}</dd></div>
+          </dl>
+        </aside>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="flex flex-col gap-4 lg:col-span-7">
-            <div className="rounded-[26px] border border-[#1a2d41] bg-[#071b2b]/80 p-3 shadow-[0_0_30px_rgba(44,96,146,0.12)] sm:p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-300">
-                  Camera
-                </span>
-                <div className="text-sm font-semibold empty:hidden" role="status">
-                  {added && `Added ${added}`}
-                </div>
-                <div className="flex items-center gap-2">
-                  {cameraStatus === 'connected' || cameraStatus === 'requesting' ? (
-                    <button
-                      id="btn-stop-camera"
-                      onClick={stopCamera}
-                      className="rounded-xl border border-slate-600 bg-slate-700/80 px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase text-slate-100 transition hover:bg-slate-600"
-                    >
-                      {cameraStatus === 'requesting' ? 'Cancel' : 'Stop camera'}
-                    </button>
-                  ) : (
-                    <button
-                      id="btn-start-camera"
-                      onClick={startCamera}
-                      className="rounded-xl border border-sky-500/60 bg-sky-500/80 px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase text-slate-950 transition hover:bg-sky-400"
-                    >
-                      {cameraStatus === 'error' ? 'Retry camera' : 'Start camera'}
-                    </button>
-                  )}
-                </div>
+        <section className="camera" aria-label="ASL fingerspelling camera">
+          <video ref={videoRef} hidden={!connected} className={fitFrame ? 'fit' : ''}
+            autoPlay playsInline muted aria-label="Mirrored camera preview" />
+
+          {!connected && (
+            <div className="welcome">
+              <VideoOff size={38} strokeWidth={1.7} />
+              <div id="camera-status-indicator" role="status">
+                {requesting ? 'Allow camera access in your browser.'
+                  : cameraFailed ? cameraErrorMsg : 'Camera off'}
               </div>
-
-              <div role="status" className="text-sm">
-                {!mock && live.error && (
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span>{live.error}</span>
-                    <button className="font-semibold underline" onClick={live.retry}>
-                      {live.status === 'tracking failed' ? 'Retry tracking' : 'Retry now'}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="mb-3 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span>{guidance}</span>
-                  <span className="tabular-nums">{holdDurationMs / 1000} s hold</span>
-                </div>
-                <div
-                  id="hold-timer-container"
-                  role="progressbar"
-                  aria-label="Letter confirmation"
-                  aria-valuenow={progress}
-                  className="h-2 w-full overflow-hidden rounded-full bg-slate-800"
-                >
-                  <div id="hold-timer-bar" className="h-full bg-current motion-safe:transition-[width]"
-                    style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-
-              <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-[22px] border border-slate-700 bg-slate-950">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className={`h-full w-full object-cover -scale-x-100 ${
-                    cameraStatus === 'connected' ? 'block' : 'hidden'
-                  }`}
-                />
-
-                {cameraStatus !== 'connected' && (
-                  <div role="status" className="max-w-sm px-4 py-12 text-center text-white">
-                    {cameraStatus === 'requesting' ? 'Allow camera access in your browser.'
-                      : cameraStatus === 'error' ? cameraErrorMsg
-                      : 'Camera stopped. Select Start camera to practice.'}
-                  </div>
-                )}
-
-                {(mock || cameraStatus === 'connected') && (
-                  <div className="absolute start-3 top-3 max-w-[90%] rounded-full bg-black/80 px-3 py-1.5 text-sm text-white">
-                    Prediction <strong>{prediction.sign ?? '—'}</strong>
-                  </div>
-                )}
-              </div>
+              <button id={requesting ? 'btn-stop-camera' : 'btn-start-camera'}
+                onClick={requesting ? stopCamera : startCamera}>
+                {requesting ? <X /> : <Video />}
+                {requesting ? 'Cancel' : cameraFailed ? 'Retry camera' : 'Start camera'}
+              </button>
             </div>
-          </section>
+          )}
 
-          <section className="flex flex-col gap-4 lg:col-span-5">
-            <div className="space-y-3 rounded-[26px] border border-[#1a2d41] bg-[#071b2b]/80 p-4 shadow-[0_0_30px_rgba(44,96,146,0.12)]">
-              <div className="flex flex-wrap gap-2 items-center justify-between border-b border-slate-700/80 pb-2">
-                <label
-                  htmlFor="message-buffer-input"
-                  className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-300"
-                >
-                  Your message
-                </label>
-                <span className="font-mono text-[10px] text-slate-400">
-                  {counts}
-                </span>
+          {connected && !mock && live.error && (
+            <div className="problem" role="alert">
+              <span>{live.error}</span>
+              <button onClick={live.retry}>{live.status === 'tracking failed' ? 'Retry tracking' : 'Retry now'}</button>
+            </div>
+          )}
+
+          {(connected || mock) && (
+            <div className="overlay" data-swapped={swapped}>
+              <div className="prediction">
+                <div className="letter">{prediction.sign ?? '—'}</div>
+                <div>
+                  <strong>{feedback}</strong>
+                  <span id="confidence-status-indicator">{prediction.sign
+                    ? `${percentage}% confidence`
+                    : `${holdDurationMs / 1000} s hold`}</span>
+                </div>
+                <div className="track" role="progressbar" aria-label="Letter confirmation"
+                  aria-valuenow={progress} aria-valuetext={`${prediction.sign ?? 'No letter'}, ${progress}%`}>
+                  <div style={{ width: `${progress}%` }} />
+                </div>
               </div>
-
-              <div className="relative">
-                <textarea
-                  id="message-buffer-input"
-                  ref={editor}
-                  dir="auto"
-                  rows={4}
-                  value={messageBuffer}
-                  onChange={(e) => changeDraft(e.target.value)}
-                  placeholder="Sign or type a message…"
-                  className="w-full resize-none rounded-2xl border border-slate-700 bg-slate-900/80 p-3 font-mono text-lg font-bold tracking-[0.18em] text-slate-100 outline-none transition focus:border-sky-400 focus:bg-slate-900"
-                />
-              </div>
-
-              <div className="message-actions grid gap-2">
-                <button
-                  id="btn-space"
-                  onClick={() => edit(' ')}
-                  className="rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 font-mono text-[10px] font-bold uppercase text-slate-100 transition hover:bg-slate-700"
-                >
-                  Space
-                </button>
-                <button
-                  id="btn-backspace"
-                  onClick={() => edit('')}
-                  disabled={messageBuffer.length === 0}
-                  className="rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 font-mono text-[10px] font-bold uppercase text-slate-100 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Backspace
-                </button>
-                <button
-                  id="btn-clear"
-                  onClick={handleClearBuffer}
-                  disabled={!messageBuffer && !prediction.sign && !hold.sign}
-                  className="rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 font-mono text-[10px] font-bold uppercase text-slate-100 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Clear
-                </button>
-              </div>
-
-              {cleared && (
-                <button className="font-semibold underline" onClick={() => {
-                  changeDraft(cleared);
-                  editor.current?.focus();
-                }}>Undo clear</button>
+              {connected && (
+                <div className="camera-tools">
+                  <button onClick={() => setSwapped(value => !value)} aria-pressed={swapped}
+                    aria-label="Swap prediction side" title="Swap prediction side"><ArrowLeftRight /></button>
+                  <button onClick={() => setExpanded(value => !value)} aria-controls="editor"
+                    aria-expanded={!expanded} aria-label={expandLabel} title={expandLabel}>
+                    {expanded ? <Minimize /> : <Maximize />}
+                  </button>
+                  <button id="btn-stop-camera" onClick={stopCamera} aria-label="Stop camera" title="Stop camera">
+                    <VideoOff /><span>Stop camera</span>
+                  </button>
+                </div>
               )}
-
-              <div className="border-t border-slate-700/80 pt-2">
-                <button
-                  id="btn-speak"
-                  onClick={() => speech.toggle(messageBuffer)}
-                  disabled={!isSpeaking && !messageBuffer.trim()}
-                  className={`w-full rounded-2xl border px-4 py-3 font-mono text-sm font-black uppercase tracking-[0.12em] transition ${
-                    isSpeaking
-                      ? 'border-slate-600 bg-slate-800 text-slate-100'
-                      : messageBuffer.trim().length === 0
-                      ? 'cursor-not-allowed border-slate-700 bg-slate-800 text-slate-500'
-                      : 'border-sky-500/60 bg-sky-500/80 text-slate-950 hover:bg-sky-400'
-                  }`}
-                >
-                  {isSpeaking ? 'Stop speaking' : 'Speak message'}
-                </button>
-                <p role="status" className="mt-2 text-sm empty:hidden">{speech.error}</p>
-              </div>
             </div>
+          )}
+          <span className="sr-only" role="status">{added && `Added ${added} to your message`}</span>
+        </section>
 
-            <div className="space-y-4 rounded-[26px] border border-[#1a2d41] bg-[#071b2b]/80 p-4 shadow-[0_0_30px_rgba(44,96,146,0.12)]">
-              <div className="flex items-center justify-between border-b border-slate-700/80 pb-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-300">
-                  {mock ? 'Mock Backend Simulator' : 'Live Predictions'}
-                </span>
-                <span className="font-mono text-[10px] font-semibold text-slate-400">
-                  {mock ? (isMockStreamRunning ? '[STREAMING]' : '[PAUSED]') : live.status}
-                </span>
-              </div>
-
-              <div className="space-y-2 rounded-2xl border border-slate-700 bg-slate-900/70 p-3 font-mono text-[11px]">
-                <div className="flex justify-between gap-3">
-                  <span className="text-slate-400">Raw Prediction:</span>
-                  <span className="font-bold text-slate-100">
-                    {prediction.sign ? `"${prediction.sign}"` : '—'}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-slate-400">Raw Confidence:</span>
-                  <span
-                    className={`font-bold ${
-                      isConfidenceTooLow ? 'text-rose-300' : 'text-slate-100'
-                    }`}
-                  >
-                    {prediction.confidence.toFixed(2)} ({(prediction.confidence * 100).toFixed(0)}%)
-                  </span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-slate-400">Hold Duration:</span>
-                  <span className="font-bold text-slate-100">{holdDurationMs}ms</span>
-                </div>
-              </div>
-
-              {!mock ? <p className="text-sm text-slate-300">
-                Lower your hand between repeated letters. You can edit your message before speaking.
-              </p> : (<>
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    id="btn-toggle-stream"
-                    onClick={() => {
-                      release();
-                      setIsMockStreamRunning((prev) => !prev);
-                    }}
-                    className={`rounded-xl border px-2 py-2 font-mono text-[10px] font-bold uppercase transition ${
-                      isMockStreamRunning
-                        ? 'border-sky-500/50 bg-sky-500/80 text-slate-950 hover:bg-sky-400'
-                        : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                    }`}
-                  >
-                    {isMockStreamRunning ? 'Pause Auto Stream' : 'Resume Auto Stream'}
-                  </button>
-
-                  <button
-                    id="btn-toggle-confidence"
-                    onClick={() => setForceLowConfidence((prev) => !prev)}
-                    className={`rounded-xl border px-2 py-2 font-mono text-[10px] font-bold uppercase transition ${
-                      forceLowConfidence
-                        ? 'border-rose-500/50 bg-rose-500/10 text-rose-200'
-                        : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                    }`}
-                  >
-                    {forceLowConfidence ? 'Force Low Conf: ON' : 'Force Low Conf: OFF'}
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 font-mono text-[10px]">
-                  <span className="font-bold uppercase tracking-[0.12em] text-slate-300">Hold Speed:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[600, 1000, 1500].map((ms) => (
-                      <button
-                        key={ms}
-                        onClick={() => setHoldDurationMs(ms)}
-                        className={`rounded-lg border px-2 py-1 font-bold transition ${
-                          holdDurationMs === ms
-                            ? 'border-sky-500/50 bg-sky-500/80 text-slate-950'
-                            : 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800'
-                        }`}
-                      >
-                        {ms}ms
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2 border-t border-slate-700/80 pt-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-300">
-                    Manual Sign Injection (Hold to test):
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-500">Click &amp; Hold</span>
-                </div>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {['A', 'B', 'C', 'H', 'E', 'L', 'O', 'S', 'I', 'G', 'N', 'Y'].map((letter) => (
-                    <button
-                      key={letter}
-                      onPointerDown={event => {
-                        if (pointer.current !== null || event.button !== 0 || !event.isPrimary) return;
-                        pointer.current = event.pointerId;
-                        event.currentTarget.setPointerCapture(event.pointerId);
-                        setIsMockStreamRunning(false);
-                        setManual(letter);
-                      }}
-                      onLostPointerCapture={event => {
-                        if (pointer.current === event.pointerId) release();
-                      }}
-                      onPointerCancel={event => {
-                        if (pointer.current === event.pointerId) release();
-                      }}
-                      onKeyDown={event => {
-                        if (event.key !== ' ' && event.key !== 'Enter') return;
-                        event.preventDefault();
-                        if (event.repeat || manual) return;
-                        setIsMockStreamRunning(false);
-                        setManual(letter);
-                      }}
-                      onKeyUp={event => {
-                        if (event.key === ' ' || event.key === 'Enter') release();
-                      }}
-                      onBlur={() => { if (manual === letter) release(); }}
-                      className="select-none rounded-xl border border-slate-600 bg-slate-800 px-1 py-2 font-mono text-sm font-black text-slate-100 shadow-sm transition hover:bg-slate-700 active:bg-sky-400 active:text-slate-950"
-                    >
-                      {letter}
-                    </button>
-                  ))}
-                </div>
-                <p className="font-mono text-[10px] text-slate-400">
-                  Tip: Hold down any letter button above to fill the hold bar and lock it in.
-                </p>
-              </div>
-              </>)}
-            </div>
-          </section>
-        </div>
+        <section className="composer" hidden={expanded} id="editor" aria-label="Message editor">
+          <div className="row">
+            <label htmlFor="message-buffer-input">Your message</label>
+            {messageBuffer && <span className="sr-only">{counts}</span>}
+            {cleared && <button className="undo" onClick={() => {
+              changeDraft(cleared);
+              editor.current?.focus();
+            }}><Undo2 /> Undo clear</button>}
+          </div>
+          <textarea
+            id="message-buffer-input" ref={editor} dir="auto" rows={1}
+            className={messageBuffer.length > 30 ? 'long' : ''}
+            value={messageBuffer} onChange={event => changeDraft(event.target.value)}
+            placeholder="Sign or type a message"
+          />
+          <div className="tools">
+            <button id="btn-space" aria-label="Space" title="Space" onClick={() => edit(' ')}><Space /><span>Space</span></button>
+            <button id="btn-backspace" aria-label="Backspace" title="Backspace" onClick={() => edit('')} disabled={!messageBuffer}>
+              <Delete /><span>Backspace</span>
+            </button>
+            <button id="btn-clear" aria-label="Clear" title="Clear" onClick={handleClearBuffer}
+              disabled={!messageBuffer && !prediction.sign && !hold.sign}>
+              <Trash2 /><span>Clear</span>
+            </button>
+          </div>
+          <button className="primary" id="btn-speak" onClick={() => speech.toggle(messageBuffer)}
+            disabled={!isSpeaking && !messageBuffer.trim()}>
+            {isSpeaking ? <Square fill="currentColor" /> : <Volume2 />}
+            {isSpeaking ? 'Stop speaking' : 'Speak'}
+          </button>
+          <p role="status" className="speech-error">{speech.error}</p>
+        </section>
       </div>
-    </div>
+
+      {mock && (
+        <section className="simulator" aria-label="Simulator">
+          <h2>Simulator</h2>
+          <div className="settings">
+            <button id="btn-toggle-stream" onClick={() => {
+              release();
+              setIsMockStreamRunning(prev => !prev);
+            }}>{isMockStreamRunning ? 'Pause Auto Stream' : 'Resume Auto Stream'}</button>
+            <button id="btn-toggle-confidence" aria-pressed={forceLowConfidence}
+              onClick={() => setForceLowConfidence(prev => !prev)}>
+              Force low confidence
+            </button>
+            <span>Hold time</span>
+            {[600, 1000, 1500].map(ms => (
+              <button key={ms} onClick={() => setHoldDurationMs(ms)} aria-pressed={holdDurationMs === ms}>
+                {ms} ms
+              </button>
+            ))}
+          </div>
+          <p>Press and hold a letter to test it.</p>
+          <div className="letters">
+            {['A', 'B', 'C', 'H', 'E', 'L', 'O', 'S', 'I', 'G', 'N', 'Y'].map(letter => (
+              <button key={letter}
+                onPointerDown={event => {
+                  if (pointer.current !== null || event.button !== 0 || !event.isPrimary) return;
+                  pointer.current = event.pointerId;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  setIsMockStreamRunning(false);
+                  setManual(letter);
+                }}
+                onLostPointerCapture={event => {
+                  if (pointer.current === event.pointerId) release();
+                }}
+                onPointerCancel={event => {
+                  if (pointer.current === event.pointerId) release();
+                }}
+                onKeyDown={event => {
+                  if (event.key !== ' ' && event.key !== 'Enter') return;
+                  event.preventDefault();
+                  if (event.repeat || manual) return;
+                  setIsMockStreamRunning(false);
+                  setManual(letter);
+                }}
+                onKeyUp={event => {
+                  if (event.key === ' ' || event.key === 'Enter') release();
+                }}
+                onBlur={() => { if (manual === letter) release(); }}
+              >{letter}</button>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
   );
 }
