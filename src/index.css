@@ -19,7 +19,6 @@ html {
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   background: #ffffff;
   color: #172033;
@@ -41,6 +40,54 @@ textarea {
 
 button {
   cursor: pointer;
+  min-height: 2.75rem;
+}
+
+.signify-theme {
+  overflow-wrap: anywhere;
+}
+
+.signify-theme button:focus-visible,
+.signify-theme textarea:focus {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.signify-theme button:focus-visible {
+  outline-color: #2455e0;
+}
+
+.signify-theme[data-theme="dark"] button:focus-visible {
+  outline-color: #a9caff;
+}
+
+.signify-theme textarea::placeholder {
+  color: #53627a;
+  letter-spacing: normal;
+}
+
+.signify-theme[data-theme="dark"] textarea::placeholder {
+  color: #a1a1aa;
+}
+
+.message-actions {
+  grid-template-columns: 1fr auto 1fr;
+}
+
+@media (max-width: 25rem) {
+  .message-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  #btn-clear {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  #hold-timer-bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 
 ::selection {
@@ -75,7 +122,7 @@ button {
 
 .signify-theme [class~="text-slate-400"],
 .signify-theme [class~="text-slate-500"] {
-  color: #65738a !important;
+  color: #53627a !important;
 }
 
 .signify-theme [class~="border-slate-700"],
