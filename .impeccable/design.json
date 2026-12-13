@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T09:44:36.784Z",
+  "title": "Design System: Signify",
+  "extensions": {
+    "colorMeta": {
+      "action": {
+        "displayName": "Forest",
+        "canonical": "#19513c",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0172 164.7)",
+          "oklch(26% 0.0330 164.7)",
+          "oklch(38% 0.0522 164.7)",
+          "oklch(49% 0.0653 164.7)",
+          "oklch(61% 0.0687 164.7)",
+          "oklch(72% 0.0618 164.7)",
+          "oklch(84% 0.0412 164.7)",
+          "oklch(95% 0.0137 164.7)"
+        ]
+      },
+      "on-action": {
+        "displayName": "White",
+        "canonical": "#fff",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "paper": {
+        "displayName": "Warm paper",
+        "canonical": "#f8f8f3",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0016 106.5)",
+          "oklch(26% 0.0032 106.5)",
+          "oklch(38% 0.0050 106.5)",
+          "oklch(49% 0.0063 106.5)",
+          "oklch(61% 0.0066 106.5)",
+          "oklch(72% 0.0059 106.5)",
+          "oklch(84% 0.0040 106.5)",
+          "oklch(95% 0.0013 106.5)"
+        ]
+      },
+      "ink": {
+        "displayName": "Pine",
+        "canonical": "#193f30",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0128 165.1)",
+          "oklch(26% 0.0247 165.1)",
+          "oklch(38% 0.0390 165.1)",
+          "oklch(49% 0.0488 165.1)",
+          "oklch(61% 0.0514 165.1)",
+          "oklch(72% 0.0462 165.1)",
+          "oklch(84% 0.0308 165.1)",
+          "oklch(95% 0.0103 165.1)"
+        ]
+      },
+      "sub": {
+        "displayName": "Sage",
+        "canonical": "#536859",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0087 153.9)",
+          "oklch(26% 0.0166 153.9)",
+          "oklch(38% 0.0263 153.9)",
+          "oklch(49% 0.0329 153.9)",
+          "oklch(61% 0.0346 153.9)",
+          "oklch(72% 0.0312 153.9)",
+          "oklch(84% 0.0208 153.9)",
+          "oklch(95% 0.0069 153.9)"
+        ]
+      },
+      "lens": {
+        "displayName": "Mist",
+        "canonical": "#e3ece3",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0038 145.5)",
+          "oklch(26% 0.0074 145.5)",
+          "oklch(38% 0.0117 145.5)",
+          "oklch(49% 0.0146 145.5)",
+          "oklch(61% 0.0153 145.5)",
+          "oklch(72% 0.0138 145.5)",
+          "oklch(84% 0.0092 145.5)",
+          "oklch(95% 0.0031 145.5)"
+        ]
+      },
+      "line": {
+        "displayName": "Leaf grey",
+        "canonical": "#ced9ce",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0048 145.4)",
+          "oklch(26% 0.0091 145.4)",
+          "oklch(38% 0.0145 145.4)",
+          "oklch(49% 0.0181 145.4)",
+          "oklch(61% 0.0191 145.4)",
+          "oklch(72% 0.0171 145.4)",
+          "oklch(84% 0.0114 145.4)",
+          "oklch(95% 0.0038 145.4)"
+        ]
+      },
+      "danger": {
+        "displayName": "Brick",
+        "canonical": "#9e302a",
+        "role": "error",
+        "tonalRamp": [
+          "oklch(15% 0.0367 27.3)",
+          "oklch(26% 0.0704 27.3)",
+          "oklch(38% 0.1115 27.3)",
+          "oklch(49% 0.1393 27.3)",
+          "oklch(61% 0.1466 27.3)",
+          "oklch(72% 0.1320 27.3)",
+          "oklch(84% 0.0880 27.3)",
+          "oklch(95% 0.0293 27.3)"
+        ]
+      },
+      "action-dark": {
+        "displayName": "Amber",
+        "canonical": "#efad63",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0299 67.8)",
+          "oklch(26% 0.0573 67.8)",
+          "oklch(38% 0.0908 67.8)",
+          "oklch(49% 0.1135 67.8)",
+          "oklch(61% 0.1195 67.8)",
+          "oklch(72% 0.1075 67.8)",
+          "oklch(84% 0.0717 67.8)",
+          "oklch(95% 0.0239 67.8)"
+        ]
+      },
+      "on-action-dark": {
+        "displayName": "Espresso",
+        "canonical": "#180e01",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0083 77.9)",
+          "oklch(26% 0.0159 77.9)",
+          "oklch(38% 0.0252 77.9)",
+          "oklch(49% 0.0316 77.9)",
+          "oklch(61% 0.0332 77.9)",
+          "oklch(72% 0.0299 77.9)",
+          "oklch(84% 0.0199 77.9)",
+          "oklch(95% 0.0066 77.9)"
+        ]
+      },
+      "paper-dark": {
+        "displayName": "Charcoal",
+        "canonical": "#0c0d0f",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0011 264.4)",
+          "oklch(26% 0.0022 264.4)",
+          "oklch(38% 0.0035 264.4)",
+          "oklch(49% 0.0043 264.4)",
+          "oklch(61% 0.0045 264.4)",
+          "oklch(72% 0.0041 264.4)",
+          "oklch(84% 0.0027 264.4)",
+          "oklch(95% 0.0009 264.4)"
+        ]
+      },
+      "ink-dark": {
+        "displayName": "Ivory",
+        "canonical": "#f6f4ee",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0021 91.5)",
+          "oklch(26% 0.0040 91.5)",
+          "oklch(38% 0.0063 91.5)",
+          "oklch(49% 0.0078 91.5)",
+          "oklch(61% 0.0082 91.5)",
+          "oklch(72% 0.0074 91.5)",
+          "oklch(84% 0.0049 91.5)",
+          "oklch(95% 0.0016 91.5)"
+        ]
+      },
+      "sub-dark": {
+        "displayName": "Silver",
+        "canonical": "#b6bac2",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0030 264.5)",
+          "oklch(26% 0.0058 264.5)",
+          "oklch(38% 0.0092 264.5)",
+          "oklch(49% 0.0115 264.5)",
+          "oklch(61% 0.0121 264.5)",
+          "oklch(72% 0.0109 264.5)",
+          "oklch(84% 0.0073 264.5)",
+          "oklch(95% 0.0024 264.5)"
+        ]
+      },
+      "lens-dark": {
+        "displayName": "Graphite",
+        "canonical": "#1c1e22",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0021 264.4)",
+          "oklch(26% 0.0040 264.4)",
+          "oklch(38% 0.0063 264.4)",
+          "oklch(49% 0.0078 264.4)",
+          "oklch(61% 0.0083 264.4)",
+          "oklch(72% 0.0074 264.4)",
+          "oklch(84% 0.0050 264.4)",
+          "oklch(95% 0.0017 264.4)"
+        ]
+      },
+      "line-dark": {
+        "displayName": "Slate",
+        "canonical": "#3a3d43",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0028 264.4)",
+          "oklch(26% 0.0053 264.4)",
+          "oklch(38% 0.0084 264.4)",
+          "oklch(49% 0.0106 264.4)",
+          "oklch(61% 0.0111 264.4)",
+          "oklch(72% 0.0100 264.4)",
+          "oklch(84% 0.0067 264.4)",
+          "oklch(95% 0.0022 264.4)"
+        ]
+      },
+      "danger-dark": {
+        "displayName": "Coral",
+        "canonical": "#ffaca3",
+        "role": "error",
+        "tonalRamp": [
+          "oklch(15% 0.0248 26.3)",
+          "oklch(26% 0.0476 26.3)",
+          "oklch(38% 0.0754 26.3)",
+          "oklch(49% 0.0943 26.3)",
+          "oklch(61% 0.0993 26.3)",
+          "oklch(72% 0.0893 26.3)",
+          "oklch(84% 0.0596 26.3)",
+          "oklch(95% 0.0199 26.3)"
+        ]
+      },
+      "video": {
+        "displayName": "Video black",
+        "canonical": "#101211",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0009 164.6)",
+          "oklch(26% 0.0018 164.6)",
+          "oklch(38% 0.0029 164.6)",
+          "oklch(49% 0.0036 164.6)",
+          "oklch(61% 0.0038 164.6)",
+          "oklch(72% 0.0034 164.6)",
+          "oklch(84% 0.0023 164.6)",
+          "oklch(95% 0.0008 164.6)"
+        ]
+      },
+      "live": {
+        "displayName": "Live green",
+        "canonical": "#9fe6aa",
+        "role": "success",
+        "tonalRamp": [
+          "oklch(15% 0.0273 148.6)",
+          "oklch(26% 0.0523 148.6)",
+          "oklch(38% 0.0829 148.6)",
+          "oklch(49% 0.1036 148.6)",
+          "oklch(61% 0.1091 148.6)",
+          "oklch(72% 0.0982 148.6)",
+          "oklch(84% 0.0654 148.6)",
+          "oklch(95% 0.0218 148.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "message": {
+        "displayName": "Message",
+        "purpose": "Short editable drafts."
+      },
+      "message-long": {
+        "displayName": "Long message",
+        "purpose": "Drafts longer than 30 UTF-16 code units."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Signify in the header."
+      },
+      "letter": {
+        "displayName": "Letter",
+        "purpose": "Tentative letter in the hold ring."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Instructions and simulator headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Instructions and general text."
+      },
+      "primary": {
+        "displayName": "Primary action",
+        "purpose": "Camera and speech buttons."
+      },
+      "tool": {
+        "displayName": "Tool",
+        "purpose": "Editing and help buttons."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible label for the message textarea."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Character count, practice tip and confidence."
+      }
+    },
+    "shadows": [
+      {
+        "name": "instructions",
+        "value": "0 12px 48px rgb(0 0 0 / .18)",
+        "purpose": "Separate the open help popover from the practice area."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button",
+        "value": "background-color .18s ease-out, transform .18s ease-out",
+        "purpose": "Show hover and a 1px press."
+      },
+      {
+        "name": "hold",
+        "value": "stroke-dashoffset 145ms linear",
+        "purpose": "Follow changes in hold progress."
+      },
+      {
+        "name": "reduced",
+        "value": "none",
+        "purpose": "Disable transitions when reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-width",
+        "value": "70rem"
+      },
+      {
+        "name": "compact-height",
+        "value": "45rem"
+      },
+      {
+        "name": "stack",
+        "value": "54rem"
+      },
+      {
+        "name": "phone",
+        "value": "29rem"
+      }
+    ],
+    "focus": {
+      "outline": "3px solid var(--action)",
+      "offset": "3px",
+      "videoColor": "white"
+    }
+  },
+  "components": [
+    {
+      "name": "Start camera",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ask for camera access after a deliberate press.",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\"></path><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"></rect></svg>Start camera</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-primary{background:#19513c;color:#fff;min-height:3.5rem;border-radius:3rem;padding:.8rem 1.65rem;font-size:1rem;font-weight:700}.ds-primary:hover:not(:disabled){background:color-mix(in srgb,#19513c 86%,#fff)}.ds-primary:disabled{background:rgb(25 81 60 / 9%);color:#536859}"
+    },
+    {
+      "name": "Speak message",
+      "kind": "button",
+      "refersTo": "button-speech",
+      "description": "Read the draft aloud on request.",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>Speak message</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-primary{background:#19513c;color:#fff;min-height:3.5rem;border-radius:3rem;padding:.8rem 1.65rem;font-size:1rem;font-weight:700}.ds-primary:hover:not(:disabled){background:color-mix(in srgb,#19513c 86%,#fff)}.ds-primary:disabled{background:rgb(25 81 60 / 9%);color:#536859}.ds-primary{width:100%}"
+    },
+    {
+      "name": "Editing tools",
+      "kind": "button",
+      "refersTo": "button-tool",
+      "description": "Edit the current selection or clear the draft.",
+      "html": "<div class=\"ds-tools\"><button type=\"button\" class=\"ds-button ds-edit\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1\"></path></svg>Space</button><button type=\"button\" class=\"ds-button ds-edit\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"></path><path d=\"m12 9 6 6\"></path><path d=\"m18 9-6 6\"></path></svg>Backspace</button><button type=\"button\" class=\"ds-button ds-clear\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 11v6\"></path><path d=\"M14 11v6\"></path><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"></path><path d=\"M3 6h18\"></path><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path></svg>Clear</button></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-tools{display:flex;flex-wrap:wrap;gap:.25rem;padding-top:.75rem;border-top:1px solid #ced9ce}.ds-tools button{padding-inline:.5rem}.ds-clear{margin-inline-start:auto}@media(max-width:29rem){.ds-tools button{font-size:.875rem;gap:.3rem;padding-inline:.25rem}.ds-tools svg{width:1rem}}"
+    },
+    {
+      "name": "Undo clear",
+      "kind": "button",
+      "refersTo": "button-undo",
+      "description": "Restore a cleared draft.",
+      "html": "<button type=\"button\" class=\"ds-button ds-undo\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"></path><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"></path></svg>Undo clear</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-undo{text-decoration:underline;text-underline-offset:.2em}"
+    },
+    {
+      "name": "Theme switch",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Name the destination theme in the accessible label.",
+      "html": "<button type=\"button\" class=\"ds-button ds-icon\" aria-label=\"Switch to dark mode\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path></svg></button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-icon{width:2.75rem;padding:0;border-radius:50%;background:rgb(25 81 60 / 9%)}.ds-icon:hover:not(:disabled){background:rgb(25 81 60 / 17%)}"
+    },
+    {
+      "name": "Stop camera",
+      "kind": "button",
+      "refersTo": "button-camera-stop",
+      "description": "Keep the stop action readable over video.",
+      "html": "<button type=\"button\" class=\"ds-button ds-icon\" aria-label=\"Stop camera\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196\"></path><path d=\"M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2\"></path><path d=\"m2 2 20 20\"></path></svg></button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-icon{width:2.75rem;padding:0;border-radius:50%;background:rgb(25 81 60 / 9%)}.ds-icon:hover:not(:disabled){background:rgb(25 81 60 / 17%)}.ds-icon{background:rgb(13 18 14 / .8);color:white;border-radius:2rem}.ds-icon:hover:not(:disabled){background:#111}.ds-icon:focus-visible{outline-color:white}"
+    },
+    {
+      "name": "Camera off",
+      "kind": "custom",
+      "refersTo": "camera",
+      "description": "Frame the hand guide and explicit start action.",
+      "html": "<section class=\"ds-camera\" aria-label=\"ASL fingerspelling camera\"><span class=\"ds-state\">Camera off</span><svg class=\"ds-hand-guide\" viewBox=\"0 0 180 156\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"> <g class=\"ds-corners\"> <path d=\"M10 34V22a12 12 0 0 1 12-12h13M145 10h13a12 12 0 0 1 12 12v12 M170 122v12a12 12 0 0 1-12 12h-13M35 146H22a12 12 0 0 1-12-12v-12\" /> </g> <g transform=\"rotate(-10 90 90)\"> <path class=\"ds-palm\" d=\"M58 98 44 66c-5-12 9-18 15-7l10 20-9-39c-3-13 13-17 16-5l8 35-1-45c0-13 17-13 17 0l1 45 6-32c3-12 19-9 16 5l-7 46 14-13c12-10 24 3 14 13l-24 29c-10 12-19 17-34 16-13-1-24-9-28-21Z\" /> <path d=\"M116 89c-15 1-24 9-26 21M66 94l-8 4\" /> </g> </svg><button type=\"button\" class=\"ds-button ds-primary\" ><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\"></path><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"></rect></svg>Start camera</button><p class=\"ds-tip\">Practice ASL fingerspelling</p></section>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;box-sizing:border-box;border:0;border-radius:.75rem;background:transparent;color:#193f30;font:600 .9375rem/1.3 \"DM Sans\",sans-serif;padding:.55rem .75rem;cursor:pointer;transition:background-color .18s ease-out,transform .18s ease-out}.ds-button svg{width:1.2rem;height:1.2rem;flex:none}.ds-button:hover:not(:disabled){background:rgb(25 81 60 / 9%)}.ds-button:focus-visible{outline:3px solid #19513c;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{color:#536859;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}@media(forced-colors:active){.ds-button{border:1px solid ButtonText}}.ds-primary{background:#19513c;color:#fff;min-height:3.5rem;border-radius:3rem;padding:.8rem 1.65rem;font-size:1rem;font-weight:700}.ds-primary:hover:not(:disabled){background:color-mix(in srgb,#19513c 86%,#fff)}.ds-primary:disabled{background:rgb(25 81 60 / 9%);color:#536859}.ds-camera{position:relative;display:grid;place-items:center;align-content:center;gap:.85rem;box-sizing:border-box;width:100%;aspect-ratio:4/3;background:#e3ece3;border-radius:1.5rem;padding:4.25rem 1.25rem 2.5rem;font:500 1rem/1.5 \"DM Sans\",sans-serif;color:#536859}.ds-state{position:absolute;top:1.125rem;left:1.125rem;padding:.45rem .85rem;font-weight:600;font-size:.875rem;display:flex;gap:.55rem;align-items:center}.ds-state:before{content:\"\";background:currentColor;width:.5rem;height:.5rem;border-radius:50%}.ds-hand-guide{width:clamp(7rem,12vw,10rem);color:#19513c;margin-bottom:.75rem}.ds-corners{opacity:.45}.ds-palm{fill:#f8f8f3}.ds-tip{font-size:.9375rem;margin:0;text-align:center}@media(max-width:54rem){.ds-camera{min-height:16rem;gap:.5rem;padding-block:3.5rem 1.5rem}.ds-hand-guide{width:6rem;margin-bottom:.25rem}.ds-state{top:.55rem;left:.4rem}}"
+    },
+    {
+      "name": "Letter confirmation",
+      "kind": "custom",
+      "refersTo": "prediction",
+      "description": "Show hold progress and model confidence independently.",
+      "html": "<div class=\"ds-prediction\"><div class=\"ds-letter\" role=\"progressbar\" aria-label=\"Letter confirmation\" aria-valuenow=\"60\" aria-valuetext=\"L, 60%\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\"><circle cx=\"30\" cy=\"30\" r=\"27\"/><circle class=\"ds-fill\" cx=\"30\" cy=\"30\" r=\"27\" pathLength=\"100\" stroke-dasharray=\"100\" stroke-dashoffset=\"40\"/></svg>L</div><div><strong>Hold steady</strong><span class=\"ds-confidence\">96% confidence</span></div></div>",
+      "css": ".ds-prediction{display:inline-flex;align-items:center;gap:.9rem;padding:.5rem 1.25rem .5rem .5rem;background:#f8f8f3;color:#193f30;border-radius:3rem;font:500 1rem/1.5 \"DM Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-letter{display:grid;place-items:center;position:relative;width:3.4rem;aspect-ratio:1;font-size:1.75rem;line-height:1;font-weight:700}.ds-letter svg{position:absolute;inset:0;width:100%;transform:rotate(-90deg);stroke:#ced9ce;fill:none;stroke-width:4}.ds-fill{stroke:#19513c;transition:stroke-dashoffset 145ms linear}.ds-confidence{display:block;color:#536859;font-size:.875rem}@media(max-width:54rem){.ds-letter{width:2.65rem;font-size:1.4rem}.ds-prediction{padding:.35rem .9rem .35rem .35rem}}@media(prefers-reduced-motion:reduce){.ds-fill{transition:none}}@media(forced-colors:active){.ds-letter svg{stroke:GrayText}.ds-fill{stroke:Highlight}}"
+    },
+    {
+      "name": "Message editor",
+      "kind": "input",
+      "refersTo": "editor",
+      "description": "Keep a visible label above editable text.",
+      "html": "<div class=\"ds-editor\"><label class=\"ds-label\" for=\"ds-message\">Your message</label><textarea class=\"ds-message\" id=\"ds-message\" rows=\"3\" dir=\"auto\" placeholder=\"Sign or type…\">HELLO</textarea></div>",
+      "css": ".ds-editor{background:#f8f8f3;color:#193f30;display:grid;gap:1rem}.ds-label{display:flex;align-items:center;min-height:2.75rem;color:#536859;font:700 .875rem/1.5 \"DM Sans\",sans-serif;letter-spacing:.09em;text-transform:uppercase}.ds-message{width:100%;box-sizing:border-box;padding:0;min-height:8rem;resize:none;background:transparent;border:none;border-radius:.4rem;caret-color:#19513c;color:inherit;font:500 4.5rem/1.12 Fraunces,Georgia,serif;letter-spacing:-.035em;white-space:pre-wrap;overflow-wrap:anywhere}.ds-message::placeholder{font-size:3rem;color:#536859}.ds-message:focus-visible{outline:3px solid #19513c;outline-offset:3px}@media(max-width:70rem),(max-height:45rem){.ds-message{font-size:3.5rem}.ds-message::placeholder{font-size:2.35rem}}@media(max-width:54rem){.ds-editor{gap:.5rem}.ds-message{font-size:3rem;height:8rem}.ds-message::placeholder{font-size:2rem}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Daylight",
+    "overview": "A learner can watch their hand and read their message in the same view. The larger camera frame holds the tentative letter. The editable draft sits directly on the page in large serif type.\n\nThe camera starts only when the learner chooses **Start camera**. They can type with the camera off and keep editing after they stop it. Workbench brings charcoal and amber to the same layout after dark.",
+    "keyCharacteristics": [
+      "A mirrored camera with a hand outline before capture.",
+      "A progress ring around one tentative letter.",
+      "A borderless serif editor with plain editing tools.",
+      "Separate controls for starting the camera and speaking the message."
+    ],
+    "rules": [
+      {
+        "name": "The Theme Rule",
+        "body": "Switching themes changes colors while keeping the camera, message and controls in place.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hold Rule",
+        "body": "The ring tracks the hold. The percentage describes model confidence. Add the letter to the draft once when the hold reaches 100%.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do wait for Start camera before requesting camera access.",
+      "Do keep the draft editable when the camera is off.",
+      "Do pair the ring with plain text that explains what to do next."
+    ],
+    "donts": [
+      "Don't change the column order when switching themes.",
+      "Don't present model confidence as a grade for the learner.",
+      "Don't start speech automatically when a letter is added."
+    ]
+  }
+}
