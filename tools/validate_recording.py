@@ -33,6 +33,12 @@ def finite(value):
 def validate(path, *, allow_proposed=False):
     with path.open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
+    item = parse_recording(raw, allow_proposed=allow_proposed)
+    return item.get("sign_status") == "proposed"
+
+
+def parse_recording(raw, *, allow_proposed=False):
+    """Return the v1 object only after all file and semantic checks pass."""
     if len(raw) > MAX_BYTES:
         raise ValueError("file exceeds 2 MB")
     item = json.loads(raw.decode("utf8"), object_pairs_hook=unique,
@@ -62,7 +68,7 @@ def validate(path, *, allow_proposed=False):
         raise ValueError("no hands")
     if sum(not hand and not f["pose"] for hand, f in zip(hands, frames)) * 4 > len(frames):
         raise ValueError("more than 25% empty frames")
-    return proposed
+    return item
 
 
 def main():
