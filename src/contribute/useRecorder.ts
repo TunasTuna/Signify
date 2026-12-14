@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type Frame, type Session, type Take, sequence } from './sequence';
 import { createTracker } from './tracker';
+import { trackingMessage } from './runtime';
 
 type Phase = 'idle' | 'preparing' | 'requesting' | 'ready' | 'countdown' | 'recording' | 'review';
 type Tracker = Awaited<ReturnType<typeof createTracker>>;
@@ -65,10 +66,10 @@ export function useRecorder(session: Session, sign: string) {
         return;
       }
       tracker.current = active;
-    } catch {
+    } catch (error) {
       if (id === generation.current) {
         discard();
-        setError('Tracking could not start. Try an updated browser with WebGL and WebAssembly SIMD enabled.');
+        setError(trackingMessage(error));
       }
       return;
     }

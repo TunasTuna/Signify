@@ -4,6 +4,7 @@ import pose from '../../.cache/signify/pose_landmarker_lite.txt?raw';
 import loader from '../../.cache/signify/js.txt?raw';
 import wasm from '../../.cache/signify/wasm.txt?raw';
 import { sample } from './sequence';
+import { startIsolated, UnsupportedRuntime } from './runtime';
 
 function unpack(data: string) {
   const decoded = atob(data);
@@ -12,17 +13,14 @@ function unpack(data: string) {
   return bytes;
 }
 
-// Both bootstraps use the same global ModuleFactory. Serialize them, including
-// a retry after the user cancels a previous initialization.
-let loading = Promise.resolve();
-export function createTracker() {
-  const next = loading.then(initialize);
-  loading = next.then(() => {}, () => {});
-  return next;
+export async function createTracker() {
+  if (typeof WebAssembly === 'undefined' || !await FilesetResolver.isSimdSupported()) {
+    throw new UnsupportedRuntime('WebAssembly SIMD is unavailable on this page. Try a browser that supports it.');
+  }
+  return startIsolated(initialize);
 }
 
 async function initialize() {
-  if (!await FilesetResolver.isSimdSupported()) throw Error('This browser needs WebAssembly SIMD. Try a current browser.');
   const files = {
     wasmLoaderPath: 'data:text/javascript;base64,' + loader,
     wasmBinaryPath: 'data:application/wasm;base64,' + wasm,
