@@ -12,7 +12,7 @@ MAX_BYTES = 2_000_000
 schema = json.loads((DATA / "sequence.schema.json").read_text(encoding="utf8"))
 vocabulary = json.loads((DATA / "vocabulary.json").read_text(encoding="utf8"))
 # Inline the one local reference. No remote resolution is needed.
-schema["properties"]["sign"] = vocabulary
+schema["$defs"]["listedSign"] = vocabulary
 VALIDATOR = Draft202012Validator(schema)
 
 
@@ -30,7 +30,7 @@ def finite(value):
     return number
 
 
-def validate(path):
+def validate(path, *, allow_proposed=False):
     with path.open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
@@ -41,6 +41,11 @@ def validate(path):
     if error:
         field = ".".join(map(str, error.absolute_path)) or "recording"
         raise ValueError(f"{field} failed {error.validator}")
+    # Only vocabulary membership differs for proposals. Their label must pass
+    # the schema's proposedWord pattern and length check, even in review mode.
+    proposed = item.get("sign_status", "approved") == "proposed"
+    if proposed and not allow_proposed:
+        raise ValueError("proposed word requires --allow-proposed for review")
     try:
         datetime.fromisoformat(item["consent"]["agreed_at"])
     except ValueError:
@@ -57,12 +62,16 @@ def validate(path):
         raise ValueError("no hands")
     if sum(not hand and not f["pose"] for hand, f in zip(hands, frames)) * 4 > len(frames):
         raise ValueError("more than 25% empty frames")
+    return proposed
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
-    target = parser.parse_args().path
+    parser.add_argument("--allow-proposed", action="store_true",
+                        help="also check explicitly marked new words for private review")
+    args = parser.parse_args()
+    target = args.path
     paths = sorted(target.rglob("*.json")) if target.is_dir() else [target]
     if not paths:
         parser.error("no JSON files found")
@@ -71,8 +80,8 @@ def main():
         try:
             if path.is_symlink() or not path.is_file():
                 raise ValueError("expected a regular file")
-            validate(path)
-            print(f"OK {path}")
+            proposed = validate(path, allow_proposed=args.allow_proposed)
+            print(f"PROPOSED (review only) {path}" if proposed else f"OK {path}")
         except (OSError, ValueError, RecursionError, OverflowError) as exc:
             failed = True
             reason = str(exc) if type(exc) is ValueError else "unreadable or malformed JSON"

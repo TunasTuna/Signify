@@ -18,7 +18,12 @@
       "type": "integer"
     },
     "sign": {
-      "$ref": "vocabulary.json"
+      "type": "string"
+    },
+    "sign_status": {
+      "type": "string",
+      "enum": ["approved", "proposed"],
+      "default": "approved"
     },
     "contributor_id": {
       "type": "string",
@@ -108,7 +113,26 @@
       }
     }
   },
+  "if": {
+    "required": ["sign_status"],
+    "properties": { "sign_status": { "const": "proposed" } }
+  },
+  "then": {
+    "properties": {
+      "sign": { "$ref": "#/$defs/proposedWord" }
+    }
+  },
+  "else": {
+    "properties": { "sign": { "$ref": "#/$defs/listedSign" } }
+  },
   "$defs": {
+    "listedSign": { "$ref": "vocabulary.json" },
+    "proposedWord": {
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$",
+      "not": { "pattern": "[^A-Z0-9-]" }
+    },
     "frame": {
       "type": "object",
       "additionalProperties": false,

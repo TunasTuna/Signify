@@ -5,7 +5,7 @@ import sys
 import pytest
 
 from generate_fixtures import FIXTURES, example
-from validate_recording import MAX_BYTES, VALIDATOR, validate
+from validate_recording import MAX_BYTES, VALIDATOR, validate, vocabulary
 
 
 def write(tmp_path, item):
@@ -84,3 +84,48 @@ def test_directory(tmp_path):
     assert subprocess.run(command).returncode == 0
     (tmp_path / "bad.json").write_text("{")
     assert subprocess.run(command).returncode != 0
+
+
+def test_proposed_review_is_opt_in(tmp_path):
+    item = dict(example(), sign="COFFEE", sign_status="proposed")
+    path = write(tmp_path, item)
+    with pytest.raises(ValueError, match="allow-proposed"):
+        validate(path)
+    assert validate(path, allow_proposed=True)
+    command = [sys.executable, str(FIXTURES.parent / "validate_recording.py"), str(path)]
+    assert subprocess.run(command).returncode != 0
+    output = subprocess.run(command + ["--allow-proposed"], check=True, capture_output=True, text=True).stdout
+    assert "PROPOSED" in output and "COFFEE" not in output
+    item["frames"][1]["t_ms"] = 0
+    with pytest.raises(ValueError, match="times"):
+        validate(write(tmp_path, item), allow_proposed=True)
+
+
+@pytest.mark.parametrize("sign", ["", "coffee", "A--B", "A B", "A@B", "-A", "B-", "A\n", "Z" * 33])
+def test_review_rejects_invalid_proposals(tmp_path, sign):
+    with pytest.raises(ValueError):
+        validate(write(tmp_path, dict(example(), sign=sign, sign_status="proposed")), allow_proposed=True)
+
+
+def test_unknown_label_needs_explicit_marker(tmp_path):
+    for fields in [{}, {"sign_status": "approved"}, {"sign_status": "pending"}, {"proposed": True}]:
+        with pytest.raises(ValueError):
+            validate(write(tmp_path, dict(example(), sign="COFFEE", **fields)), allow_proposed=True)
+
+
+def test_vocabulary_and_legacy_defaults(tmp_path):
+    for sign in vocabulary["enum"]:
+        assert not validate(write(tmp_path, dict(example(), sign=sign)))
+        assert not validate(write(tmp_path, dict(example(), sign=sign, sign_status="approved")))
+    # A later vocabulary change must never silently promote an earlier proposal.
+    with pytest.raises(ValueError, match="allow-proposed"):
+        validate(write(tmp_path, dict(example(), sign_status="proposed")))
+
+
+def test_review_keeps_other_limits(tmp_path):
+    item = dict(example(), sign="3D-PRINT", sign_status="proposed")
+    assert validate(write(tmp_path, item), allow_proposed=True)
+    assert validate(write(tmp_path, dict(item, sign="Z" * 32)), allow_proposed=True)
+    for fields in [{"notes": "private"}, {"consent": {}}, {"frames": []}, {"video": "x" * MAX_BYTES}]:
+        with pytest.raises(ValueError):
+            validate(write(tmp_path, dict(item, **fields)), allow_proposed=True)

@@ -34,7 +34,7 @@
 .contribute .cta { background: var(--accent); color: var(--on-accent); padding: .875rem 1.5rem; }
 .contribute .cta:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 .contribute section.experience { max-width: 32rem; margin-top: 5vh; }
-.contribute select {
+.contribute select, .contribute #custom-word {
   display: block;
   margin-top: .5rem;
   width: 100%;
@@ -45,8 +45,25 @@
   font-size: 1.125rem;
 }
 .contribute .studio { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); }
-.prompt select { font-size: 1.5rem; color: var(--accent); }
-.prompt select:disabled { opacity: 1; }
+.prompt-mode {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.contribute .prompt-mode button {
+  border-radius: 0;
+  padding-inline: .625rem;
+  border-bottom: 3px solid transparent;
+  color: var(--sub);
+}
+.contribute .prompt-mode [aria-pressed=true] { color: var(--accent); border-color: currentColor; opacity: 1; }
+.contribute .prompt label[for=custom-word] { margin-bottom: 0; }
+.contribute .prompt #word-help, .contribute .prompt #word-status { font-size: .96rem; margin-top: .5rem; }
+.contribute .prompt #word-status { color: var(--accent); font-weight: 500; }
+.contribute .prompt #word-status.word-error { color: var(--error); }
+.prompt select, .prompt #custom-word { font-size: 1.5rem; color: var(--accent); }
+.prompt select:disabled, .prompt input:disabled { opacity: 1; }
 .monitor {
   aspect-ratio: 4 / 3;
   max-height: 57dvh;

@@ -5,12 +5,19 @@ One UTF-8 JSON object represents one isolated sign. Use [Draft 2020-12](sequence
 | Field | Meaning and reason |
 | --- | --- |
 | format_version | Integer 1 selects this interpretation. Increment on incompatible changes. |
-| sign | Exact English gloss from the proposed enum. A prompt for label review, never a prediction. |
+| sign | English gloss chosen by the signer. Approved labels must match the [vocabulary](vocabulary.json) exactly. Proposed labels follow the restricted spelling below. |
+| sign_status | Optional `"approved"` or `"proposed"`. Omission means `"approved"` so existing v1 files retain the vocabulary check. New downloads always include this field. This describes the label only. Consent, review and release decisions are separate. |
 | contributor_id | Lowercase random UUIDv4 per visit, shared by takes in memory. Groups repeats for review and helps withdrawal. Different sessions can still belong to the same person. |
 | consent | text_version and license_id identify the displayed draft and proposed terms. agreed_at is the agreement instant in UTC ISO 8601 with milliseconds, e.g. 2026-01-02T03:04:05.000Z. This is provenance, not proof of permission to publish. See [decisions](DECISIONS.md). |
 | signer_experience | Optional native, fluent, learning or prefer_not_to_say for coverage review. Omit if skipped. |
 | capture | fps is observed mean sample rate in Hz, package and version identify the tracker for reproducibility. width and height are source pixels for aspect correction. mirrored describes input pixels for reconstruction. |
 | frames | Ordered samples preserve motion and missing detections. t_ms is integer elapsed milliseconds from the first retained sample. |
+
+## Proposed words
+
+The vocabulary enum is the only source of approved labels. Typing a listed gloss selects the standard path. For a new word, the recorder exports e.g. `"sign": "3D-PRINT", "sign_status": "proposed"`. The recorder capitalizes ASCII letters. Both recorder and validator enforce the schema's proposedWord rule, 1–32 characters matching `^[A-Z0-9]+(-[A-Z0-9]+)*$`. No whitespace, punctuation other than single internal hyphens, notes or personal information. A spelling check cannot identify every name.
+
+The standard validator rejects every proposed file. The review flag permits explicitly proposed files alongside standard ones. It does not relax timing, size, metadata, consent or frame checks. An unknown label with absent or approved status fails in both modes. A proposal is never training-ready, even if the word later enters the vocabulary. See [review and approval](REVIEW.md).
 
 ## Geometry
 
@@ -37,7 +44,8 @@ python -m pip install -r backend/requirements-dev.txt
 python tools/generate_fixtures.py
 python tools/validate_recording.py tools/fixtures/valid.json
 python tools/validate_recording.py path/to/private-folder
+python tools/validate_recording.py --allow-proposed path/to/signify-proposed-1.json
 python -m pytest -q tools
 ```
 
-Directories are checked recursively for *.json. An invalid file or empty folder returns nonzero. The synthetic fixtures folder deliberately contains two failures. Keep real takes outside the checkout. File paths appear in local output so avoid publishing logs.
+Directories are checked recursively for *.json. An invalid file or empty folder returns nonzero. Review mode identifies proposals as `PROPOSED (review only)`. A successful exit in this mode must never be used as a training filter. The synthetic fixtures folder deliberately contains two failures. Keep real takes outside the checkout. File paths appear in local output so avoid publishing logs.
