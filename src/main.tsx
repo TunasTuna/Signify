@@ -1,4 +1,4 @@
-import {lazy, StrictMode, Suspense, useSyncExternalStore} from 'react';
+import {lazy, StrictMode, Suspense, useState, useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
@@ -14,7 +14,9 @@ function subscribe(notify: () => void) {
 
 function Route() {
   const hash = useSyncExternalStore(subscribe, () => location.hash);
-  if (hash !== '#/contribute') return <App />;
+  // Keep the draft in memory while practice unmounts and releases its camera.
+  const [message, setMessage] = useState('');
+  if (hash !== '#/contribute') return <App messageBuffer={message} setMessageBuffer={setMessage} />;
   return <Suspense fallback={<p role="status">Loading the local recorder…</p>}><Contribute /></Suspense>;
 }
 

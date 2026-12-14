@@ -5,7 +5,7 @@ import { advance, initialHold, cancelHold } from './hold';
 import { characterCount, editMessage } from './message';
 import { useSpeech } from './useSpeech';
 import {
-  ArrowLeftRight, CircleHelp, Delete, Hand, Maximize, Minimize, Moon, Scan, Space, Square, Sun, Trash2,
+  ArrowLeftRight, CircleHelp, Delete, Hand, Maximize, Minimize, Moon, Plus, Scan, Space, Square, Sun, Trash2,
   Undo2, Video, VideoOff, Volume2, X,
 } from 'lucide-react';
 import { CameraStatus, Prediction } from './types.ts';
@@ -13,7 +13,12 @@ import { useSignPredictor } from './useSignPredictor';
 const mock = new URLSearchParams(location.search).get('mock') === '1';
 const MOCK_PHRASES = ['SIGNIFY', 'HELLO', 'WORLD', 'FAST'];
 
-export default function App() {
+type PracticeProps = {
+  messageBuffer: string;
+  setMessageBuffer: React.Dispatch<React.SetStateAction<string>>;
+};
+
+export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(
     () => {
       try { return localStorage.getItem('signify-theme') === 'dark'; }
@@ -21,7 +26,7 @@ export default function App() {
     },
   );
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [fitFrame, setFitFrame] = useState(false);
+  const [fillPreview, setFillPreview] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [swapped, setSwapped] = useState(false);
   const streamRef = useRef<MediaStream | null>(null);
@@ -88,6 +93,7 @@ export default function App() {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    setFillPreview(false);
     setExpanded(false);
     setCameraStatus('idle');
   }, []);
@@ -189,7 +195,6 @@ export default function App() {
   }, [manual, release]);
 
   const editor = useRef<HTMLTextAreaElement>(null);
-  const [messageBuffer, setMessageBuffer] = useState('');
   const [cleared, setCleared] = useState('');
   const [added, setAdded] = useState('');
   const speech = useSpeech();
@@ -251,7 +256,7 @@ export default function App() {
   const connected = cameraStatus === 'connected';
   const requesting = cameraStatus === 'requesting';
   const cameraFailed = cameraStatus === 'error';
-  const fitLabel = fitFrame ? 'Fill preview' : 'Fit frame';
+  const fitLabel = fillPreview ? 'Fit frame' : 'Fill preview';
   const expandLabel = expanded ? 'Show message' : 'Expand camera';
   const themeLabel = isDarkMode ? 'Switch to light mode' : 'Switch to dark mode';
   const blocked = hold.blocked && hold.blocked === prediction.sign;
@@ -270,13 +275,17 @@ export default function App() {
       <div className="practice">
         <header>
           <h1><span className="mark"><Hand size={24} /></span>Signify</h1>
+          <a className="contribute-link" href="#/contribute" aria-label="Contribute a sign">
+            <Plus size={18} aria-hidden="true" />
+            <span>Contribute<span className="link-detail"> a sign</span></span>
+          </a>
           {expanded && isSpeaking && (
             <button className="stop-speech" onClick={speech.stop} aria-label="Stop speaking" title="Stop speaking">
               <Square fill="currentColor" /><span>Stop speaking</span>
             </button>
           )}
           {connected && (
-            <button onClick={() => setFitFrame(value => !value)} aria-label={fitLabel} title={fitLabel}>
+            <button onClick={() => setFillPreview(value => !value)} aria-label={fitLabel} title={fitLabel}>
               <Scan /><span>{fitLabel}</span>
             </button>
           )}
@@ -299,10 +308,10 @@ export default function App() {
             <li>Check the predicted letter. Hold it steady until the bar fills and the letter appears in your message.</li>
             <li>Lower your hand between repeated letters. Edit the text, then choose Speak message to hear it.</li>
           </ol>
-          <p>Choose Fit frame if your hand gets cut off. The arrows move the prediction to the other side. Expand the camera to hide your message. Press Escape or choose Show message to return.</p>
+          <p>The full camera frame is visible by default. Fill preview crops the edges. Choose Fit frame to see the whole image again.</p>
+          <p>The arrows move the prediction to the other side. Expand the camera to hide your message. Press Escape or choose Show message to return.</p>
           <p>Signify reads individual handshapes. It can’t follow the motion in J or Z.</p>
           <p>Video stays on your device. Only hand coordinates go to the prediction service.</p>
-          <p><a href="#/contribute" className="underline">Contribute a sign</a></p>
           <dl>
             <div><dt>Prediction service</dt><dd>{mock ? 'Simulator' : live.status}</dd></div>
             <div><dt>Hold time</dt><dd>{holdDurationMs / 1000} s</dd></div>
@@ -311,7 +320,7 @@ export default function App() {
         </aside>
 
         <section className="camera" aria-label="ASL fingerspelling camera">
-          <video ref={videoRef} hidden={!connected} className={fitFrame ? 'fit' : ''}
+          <video ref={videoRef} hidden={!connected} className={fillPreview ? 'fill-preview' : ''}
             autoPlay playsInline muted aria-label="Mirrored camera preview" />
 
           {!connected && (

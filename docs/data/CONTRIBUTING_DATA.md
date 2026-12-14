@@ -4,7 +4,7 @@
 
 ## Make one take
 
-1. Follow [frontend setup](../../CONTRIBUTING.md). Use a current browser with WebGL and WebAssembly SIMD over HTTPS or localhost. On the practice page, open **How to use → Contribute a sign**, or go directly to [the local recorder](http://localhost:3000/#/contribute). Save any practice draft before switching. The recorder does not need the letter API.
+1. Follow [frontend setup](../../CONTRIBUTING.md). Use a current browser with WebGL and WebAssembly SIMD over HTTPS or localhost. Select **Contribute a sign** in the practice header, or go directly to [the local recorder](http://localhost:3000/#/contribute). Returning to practice in the same tab restores the message. Refreshing clears it. The recorder does not need the letter API.
 2. Let the page finish loading. Review the proposed terms. If eligible and willing, check the agreement and continue. Skip experience or select a category. You can leave without starting the camera.
 3. Choose a [proposed English gloss](VOCABULARY.md) you know. A gloss can have more than one interpretation. Skip unclear prompts. Sign alone in even front lighting, with a still camera and a plain background.
 4. Select **Start camera** and allow camera access. In the mirrored live view, frame your full upper body from head to hips. Leave room on both sides for moving hands. Keep the same orientation during a take.
