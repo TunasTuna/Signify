@@ -135,7 +135,7 @@ Keep the frame square at the edges. Round the ends of controls and the hold line
 
 ## Components
 - **Prediction.** Pair the tentative letter with a short instruction and a confidence reading. Show “Added” when the hold completes. Keep the line and feedback visible together.
-- **Camera.** Center Start camera in the idle frame. Put tracking errors and an underlined retry action over the preview. Fit frame uncrops the image. Expand hides the editor until restored.
+- **Camera.** Center Start camera in the idle frame. Put tracking errors and an underlined retry action over the preview. Fit the whole image by default. Fill preview allows cropping. Keep Contribute a sign visible in the header. Expand hides the editor until restored.
 - **Message.** Grow the borderless field to 8rem. Keep editing controls below it. Offer Undo clear next to the label and show speech errors beneath the tools.
 - **Buttons.** Use a minimum 2.75rem target on both axes. Tint enabled buttons on hover, move them down 1px on press and reduce disabled opacity to 58%. Use a 3px focus outline with a 2px offset, white on camera controls and teal in the editor.
 

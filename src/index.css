@@ -109,7 +109,23 @@ header h1 {
 }
 
 h1 svg { transform: rotate(-12deg); }
-header button:focus-visible, .camera button:focus-visible { outline-color: white; }
+header :focus-visible, .camera button:focus-visible { outline-color: white; }
+
+.contribute-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 2.75rem;
+  padding: .5rem 1rem;
+  border: 1px solid #93f6dd99;
+  border-radius: 2rem;
+  background: #122f2ef2;
+  color: #aaf6e3;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.contribute-link:hover { background: #1f4844; }
 
 /* The preview and its overlays share one frame even when the keyboard opens. */
 .camera {
@@ -131,15 +147,15 @@ header button:focus-visible, .camera button:focus-visible { outline-color: white
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
+  object-fit: contain;
+  object-position: center;
   transform: scaleX(-1);
   z-index: -2;
 }
 
-.camera video.fit {
-  object-fit: contain;
-  object-position: center;
+.camera video.fill-preview {
+  object-fit: cover;
+  object-position: 50% 30%;
 }
 
 .camera:has(video:not([hidden]))::after {
@@ -326,6 +342,12 @@ dl div { display: flex; justify-content: space-between; gap: .75rem; }
 .simulator button { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .simulator [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
+@media (max-width: 48rem) {
+  .contribute-link { padding-inline: .625rem; }
+  .contribute-link .link-detail, .contribute-link svg { display: none; }
+  header .stop-speech span { display: none; }
+}
+
 @media (max-width: 39rem) {
   .signify { --edge: 1rem; }
   header { padding-block: .5rem; gap: 0; flex-wrap: wrap; }
@@ -346,6 +368,10 @@ dl div { display: flex; justify-content: space-between; gap: .75rem; }
   .tools { margin-inline-start: -.5rem; }
   .primary { grid-area: 3 / 2; padding: .75rem 1rem; font-size: .875rem; }
   .undo { padding-inline: .375rem; }
+}
+
+@media (max-width: 23rem) {
+  header .mark { display: none; }
 }
 
 @media (max-height: 32rem) and (orientation: landscape) {

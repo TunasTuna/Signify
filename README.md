@@ -85,7 +85,7 @@ The first dev or build step downloads and verifies the recorder models. Open [po
 
 ### Contribute a sign
 
-Word data collection is **in preparation**. Submissions are closed and no word-level model exists. Open **How to use → Contribute a sign** or [the local recorder](http://localhost:3000/#/contribute) to test capture privately. After loading, the recorder works offline. Downloads contain landmarks and metadata. Movement may still identify you. Never post files to GitHub.
+Word data collection is **in preparation**. Submissions are closed and no word-level model exists. Open **Contribute a sign** in the practice header or [the local recorder](http://localhost:3000/#/contribute) to test capture privately. After loading, the recorder works offline. Downloads contain landmarks and metadata. Movement may still identify you. Never post files to GitHub.
 
 Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [draft consent](docs/data/CONSENT_DRAFT.md), [privacy notes](docs/data/PRIVACY.md) and [pending decisions](docs/data/DECISIONS.md).
 
