@@ -27,3 +27,17 @@ Later, correct aspect ratio, center each hand on its wrist and scale by maximum 
 Trim only empty edges and rebase to zero. Keep 3–300 frames within 10 seconds with strictly increasing times. Compute fps as 1000 × (count−1) / last t_ms, rounded to two decimals. Require 2–60 Hz within 0.01 Hz of the measured rate. At most 25% of frames may have all three tracks null. Require a hand somewhere. Reviewers still check coverage and meaning. A typical take is three seconds.
 
 The existing letter API remains separate. Never POST a sequence to it.
+
+## Validate a take locally
+
+Use Python 3.11 in a virtual environment from the repository root.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+python tools/generate_fixtures.py
+python tools/validate_recording.py tools/fixtures/valid.json
+python tools/validate_recording.py path/to/private-folder
+python -m pytest -q tools
+```
+
+Directories are checked recursively for *.json. An invalid file or empty folder returns nonzero. The synthetic fixtures folder deliberately contains two failures. Keep real takes outside the checkout. File paths appear in local output so avoid publishing logs.
