@@ -64,26 +64,30 @@ signify/
 
 ## Running it locally
 
-You'll need the backend and frontend running at the same time, in separate terminals.
+For letter practice, use Python 3.11 and Node 24 in separate terminals. See [contributor setup](CONTRIBUTING.md) for tests and environment overrides. The local sign recorder needs only the frontend.
 
 **Backend**
 
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env   # then edit MODEL_PATH / CORS_ORIGINS if needed
 uvicorn main:app --reload --port 8000
 ```
 
 **Frontend**
 
 ```bash
-npm install
-echo "VITE_BACKEND_URL=http://127.0.0.1:8000/predict" > .env
+npm ci
 npm run dev
 ```
 
-Open the URL Vite prints (typically `http://localhost:5173`), allow camera access, and start spelling.
+The first dev or build step downloads and verifies the recorder models. Open [port 3000](http://localhost:3000), choose Start camera, allow access and start spelling.
+
+### Contribute a sign
+
+Word data collection is **in preparation**. Submissions are closed and no word-level model exists. Open **How to use → Contribute a sign** or [the local recorder](http://localhost:3000/#/contribute) to test capture privately. After loading, the recorder works offline. Downloads contain landmarks and metadata. Movement may still identify you. Never post files to GitHub.
+
+Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [draft consent](docs/data/CONSENT_DRAFT.md), [privacy notes](docs/data/PRIVACY.md) and [pending decisions](docs/data/DECISIONS.md).
 
 ### Retraining the model
 
