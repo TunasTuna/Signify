@@ -3,6 +3,16 @@ import vocabulary from '../../docs/data/vocabulary.json';
 import pkg from '../../package.json';
 
 export const signs = vocabulary.enum;
+export const wordLimit = schema.$defs.proposedWord.maxLength;
+const wordPattern = new RegExp(schema.$defs.proposedWord.pattern);
+
+// Reuse the listed spelling when someone types a preset. Never export raw input.
+export function wordLabel(input: string) {
+  if (input.length > wordLimit || /[^a-zA-Z0-9-]/.test(input)) return '';
+  const label = input.toUpperCase();
+  return wordPattern.test(label) ? label : '';
+}
+
 export const terms = schema.properties.consent.properties;
 export const levels = schema.properties.signer_experience.enum;
 export const poseIndices = [11, 12, 13, 14, 15, 16, 23, 24] as const;
@@ -68,8 +78,9 @@ export function sequence(session: Session, sign: string, width: number, height: 
   if (![width, height].every(n => Number.isInteger(n) && inRange(n, 1, 8192))) {
     throw Error('Unsupported camera resolution. Try a different camera.');
   }
-  if (!signs.includes(sign) || (session.experience && !levels.includes(session.experience))) {
-    throw Error('Choose a listed prompt and experience level.');
+  const listed = signs.includes(sign);
+  if ((!listed && (!sign || wordLabel(sign) !== sign)) || (session.experience && !levels.includes(session.experience))) {
+    throw Error('Check the word and experience level.');
   }
   if (!frames.some(f => f.left_hand || f.right_hand)) {
     throw Error('No hand detected. Check the lighting and keep your hands in view.');
@@ -92,7 +103,7 @@ export function sequence(session: Session, sign: string, width: number, height: 
     if (f.pose?.some(p => !inRange(p.visibility, 0, 1))) throw Error('Pose tracking failed. Try again.');
   }
   return {
-    format_version: 1, sign, contributor_id: session.id,
+    format_version: 1, sign, sign_status: listed ? 'approved' : 'proposed', contributor_id: session.id,
     consent: { text_version: terms.text_version.const, license_id: terms.license_id.const, agreed_at: session.agreedAt },
     ...(session.experience ? { signer_experience: session.experience } : {}),
     capture: { fps: Number(fps.toFixed(2)), package: '@mediapipe/tasks-vision',

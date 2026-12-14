@@ -1,5 +1,7 @@
 # Starter vocabulary · proposal
 
+The [JSON enum](vocabulary.json) is the single source of truth for listed words. In the file format, approved means listed. Public collection still needs the decisions below. New words follow the [review and PR process](REVIEW.md#review-a-proposed-word).
+
 TODO 4 · Review with ASL-fluent people before use. The 30 English glosses in [vocabulary.json](vocabulary.json) are prompt labels, not translations or instructions for producing a sign.
 
 | Group | Proposed prompts |
