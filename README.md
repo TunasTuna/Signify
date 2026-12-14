@@ -85,11 +85,15 @@ The first dev or build step downloads and verifies the recorder models. Open [po
 
 ### Contribute a sign
 
-Word data collection is **in preparation**. Submissions are closed and no word-level model exists. Open **Contribute a sign** in the practice header or [the local recorder](http://localhost:3000/#/contribute) to test capture privately. After loading, the recorder works offline. Downloads contain landmarks and metadata. Movement may still identify you. Never post files to GitHub.
+Word data collection is **in preparation**. Submissions are closed. Open **Contribute a sign** in the practice header or [the local recorder](http://localhost:3000/#/contribute) to test capture privately. After loading, the recorder works offline. Downloads contain landmarks and metadata. Movement may still identify you. Never post files to GitHub.
 
 Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [draft consent](docs/data/CONSENT_DRAFT.md), [privacy notes](docs/data/PRIVACY.md) and [pending decisions](docs/data/DECISIONS.md).
 
-### Retraining the model
+### Stage 3 · Isolated words
+
+The website recognizes fingerspelled letters only. The [offline training exercise](ml/words/README.md) uses generated motion patterns to test sequence processing, training and evaluation. No ASL word model has been trained or deployed.
+
+### Retraining the letter model
 
 The trained checkpoint (`backend/model/model.pt`) is committed to the repo, so you don't need to retrain anything to run the app. If you want to reproduce or retrain it:
 
