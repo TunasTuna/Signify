@@ -275,6 +275,7 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
       <div className="practice">
         <header>
           <h1><span className="mark"><Hand size={24} /></span>Signify</h1>
+          <a className="word-link" href="#/words">Words</a>
           <a className="contribute-link" href="#/contribute" aria-label="Contribute a sign">
             <Plus size={18} aria-hidden="true" />
             <span>Contribute<span className="link-detail"> a sign</span></span>

@@ -1,0 +1,32 @@
+{
+  "labels": [
+    "BAD",
+    "BOOK",
+    "BUS",
+    "BUSY",
+    "CORRECT",
+    "FATHER",
+    "FINE",
+    "FINISH",
+    "FORGET",
+    "GO",
+    "GOOD",
+    "HAPPY",
+    "HELLO",
+    "HELP",
+    "MORE",
+    "MOTHER",
+    "NO",
+    "NOT",
+    "PLEASE",
+    "SAD",
+    "SCHOOL",
+    "THANKS",
+    "WRONG",
+    "YES"
+  ],
+  "hidden": 96,
+  "epoch": 48,
+  "temperature": 0.75,
+  "threshold": 0.7
+}

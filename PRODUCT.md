@@ -37,13 +37,15 @@ the learner's signing technique.
 
 ## Capabilities and Constraints
 
-- Recognition covers individual A–Z handshapes. Word recognition and
-  continuous signing are future work. J and Z involve motion in ASL, which
-  the current static classifier cannot evaluate.
-- MediaPipe extracts 21 hand landmarks in the browser. The prediction service
+- Practice recognizes individual A–Z handshapes. J and Z involve motion in
+  ASL, which the current static classifier cannot evaluate.
+- [Words](ml/words/DYNASL.md) is a separate experiment for 24 isolated signs.
+  It runs locally and waits for the learner to add each suggestion. The
+  training data comes from one signer. Continuous signing remains future work.
+- In letter practice, MediaPipe extracts 21 hand landmarks. The prediction service
   receives coordinates. Webcam frames stay in the browser. Mirroring applies
   only to the preview.
-- Live recognition depends on camera permission, hand tracking and a reachable
+- Live letter recognition depends on camera permission, hand tracking and a reachable
   prediction service. The simulator is a developer tool.
 - The current hold duration is one second. Keep confidence handling consistent
   with the implementation and [API contract](CONTRACT.md) when changing it.

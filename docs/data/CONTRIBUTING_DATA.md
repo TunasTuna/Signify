@@ -1,6 +1,6 @@
 # Try a sign recording privately
 
-**Collection is in preparation. Submissions are closed.** Signify currently recognizes fingerspelled letters only. There is no word model. This recorder lets adults test the proposed data format locally. Participation is optional. Read the [draft](CONSENT_DRAFT.md), [privacy notes](PRIVACY.md) and [pending decisions](DECISIONS.md) first.
+**Collection is in preparation. Submissions are closed.** This recorder lets adults test the proposed data format locally. The separate [word model](../../ml/words/DYNASL.md) uses an external dataset. It never learns from your takes. Participation is optional. Read the [draft](CONSENT_DRAFT.md), [privacy notes](PRIVACY.md) and [pending decisions](DECISIONS.md) first.
 
 ## Make one take
 

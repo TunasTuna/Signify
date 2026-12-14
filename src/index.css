@@ -126,6 +126,14 @@ header :focus-visible, .camera button:focus-visible { outline-color: white; }
 }
 
 .contribute-link:hover { background: #1f4844; }
+.word-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .625rem; font-size: .9375rem; font-weight: 500; }
+.word-link:hover { text-decoration: underline; }
+.word-loading { display: grid; place-items: center; min-height: 100dvh; background: #20232a; color: white; font: 500 1.125rem Roboto, sans-serif; padding: 1rem; }
+@media (max-width: 28rem) {
+  header:has(.word-link) .mark { display: none; }
+  header:has(.word-link) { padding-inline: .5rem; }
+  header:has(.word-link) .contribute-link { border: none; background: transparent; padding-inline: .25rem; }
+}
 
 /* The preview and its overlays share one frame even when the keyboard opens. */
 .camera {
