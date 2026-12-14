@@ -38,3 +38,7 @@ Thumbs.db
 .idea/
 
 landmarks.csv
+
+# Local recorder downloads and MediaPipe build assets
+signify-*-*.json
+*.task

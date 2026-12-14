@@ -302,6 +302,7 @@ export default function App() {
           <p>Choose Fit frame if your hand gets cut off. The arrows move the prediction to the other side. Expand the camera to hide your message. Press Escape or choose Show message to return.</p>
           <p>Signify reads individual handshapes. It can’t follow the motion in J or Z.</p>
           <p>Video stays on your device. Only hand coordinates go to the prediction service.</p>
+          <p><a href="#/contribute" className="underline">Contribute a sign</a></p>
           <dl>
             <div><dt>Prediction service</dt><dd>{mock ? 'Simulator' : live.status}</dd></div>
             <div><dt>Hold time</dt><dd>{holdDurationMs / 1000} s</dd></div>
