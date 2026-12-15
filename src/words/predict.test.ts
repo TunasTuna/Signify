@@ -43,7 +43,7 @@ describe('word suggestions', () => {
 
   it('withholds uncertain results and uses the trained label order', () => {
     const fake = new Float32Array(weights.length);
-    expect(() => suggest(motion, false, fake)).toThrow('No clear match');
+    expect(() => suggest(motion, false, fake)).toThrow(/^Not recognized, try again\.$/);
     fake[fake.length - words.length + model.labels.indexOf('HELP')] = 10;
     expect(suggest(motion, false, fake)).toBe('HELP');
   });

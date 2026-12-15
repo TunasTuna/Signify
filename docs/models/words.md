@@ -83,6 +83,23 @@ For each test clip, reflect every x coordinate with `1 − x` and exchange hand 
 
 This checks reflection and side assignment on existing landmarks. It does not test a left-handed signer, the camera or hand detection on flipped video.
 
+## Unfamiliar signs
+
+**The current score cutoff is a poor detector of unfamiliar signs.** In a held-out class experiment, 587 of 714 unfamiliar clips (82.2%) received a known label above or at the cutoff. Only 127 were rejected. A high score means the model favors one of its available labels. It cannot establish that the input belongs to the vocabulary.
+
+Run `python -m ml.words.unknown ../dynasl` to reproduce the six runs. Each run removes four consecutive labels in alphabetical order from the buffered training and validation sets and trains a fresh 20-output classifier. Selection uses validation loss on the remaining signs. Each of the 714 test clips is scored once, only in the run where its true label is absent. The experiment keeps the original model's temperature (0.75) and maximum softmax threshold (≥ 0.70) fixed. Every accepted output is a false match.
+
+| Signs excluded from the model | Accepted / unfamiliar test clips |
+| --- | ---: |
+| BAD, BOOK, BUS, BUSY | 93 / 119 |
+| CORRECT, FATHER, FINE, FINISH | 108 / 120 |
+| FORGET, GO, GOOD, HAPPY | 115 / 120 |
+| HELLO, HELP, MORE, MOTHER | 92 / 119 |
+| NO, NOT, PLEASE, SAD | 100 / 120 |
+| SCHOOL, THANKS, WRONG, YES | 79 / 116 |
+
+This estimates the score rule on filtered clips from the same signer. The original 24-class validation set informed the fixed settings. The six smaller models do not measure the shipped model's false matches on truly new signs, background activity or live cameras. No rejection threshold was tuned on these probes. Words displays **Closest match** and asks the user to check it before adding anything. A low score yields **Not recognized, try again.** Open-set recognition remains unresolved.
+
 ## Limitations
 
 The dataset used MediaPipe Holistic. Webcam framing, signing speed, tracking software, left-handed signing and regional variation may all change results. A confident guess can still be wrong, especially for unlisted signs. This model has no sentence segmentation, facial grammar or dedicated unknown class. Before claiming reliability for other people, evaluate with independent signers, fluent reviewers, varied cameras and out-of-vocabulary movements.

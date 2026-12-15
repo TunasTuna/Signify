@@ -50,10 +50,10 @@ def partition(rows, y):
     return buckets
 
 
-def fit(x, y, train, val):
+def fit(x, y, train, val, *, classes=24):
     torch.manual_seed(SEED)
     model = nn.Sequential(nn.Linear(x.shape[1], HIDDEN), nn.ReLU(),
-                          nn.Dropout(.3), nn.Linear(HIDDEN, 24))
+                          nn.Dropout(.3), nn.Linear(HIDDEN, classes))
     optimizer = torch.optim.AdamW(model.parameters(), lr=.003)
     loss_fn = nn.CrossEntropyLoss()
     best = float("inf")
