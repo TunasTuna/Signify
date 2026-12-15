@@ -43,6 +43,6 @@ export function suggest(frames: Frame[], leftHanded: boolean, weights: Float32Ar
   });
   if (!moving) throw Error('Too little movement. Make the full sign after the countdown.');
   const result = classify(features.input, weights);
-  if (!(result.score >= model.threshold)) throw Error('No clear match. Try one listed sign again.');
+  if (!(result.score >= model.threshold)) throw Error('Not recognized, try again.');
   return result.word;
 }
