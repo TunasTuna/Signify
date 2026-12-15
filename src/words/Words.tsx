@@ -78,10 +78,10 @@ export default function Words({ message, onChange }: { message: string; onChange
       </div>
     </section>
     <footer>
-      <p>Experimental. The model learned from one signer and may guess a listed word for an unfamiliar sign.
-        Check each suggestion. Hand tracking and predictions run in this tab. No recording is saved or uploaded.</p>
-      <p>Trained on <a href="https://zenodo.org/records/21462002">DynASL-24</a> by Youssef Farhan and Abdessalam Ait Madi,
-        adapted from hand landmarks under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Trained on one signer. Unfamiliar signs can produce wrong matches. Check each suggestion.
+        Processing stays in this tab. No recording is saved or uploaded.</p>
+      <p>Adapted from <a href="https://doi.org/10.5281/zenodo.21462002">DynASL-24</a> by Youssef Farhan and Abdessalam Ait Madi
+        {' '}(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). The authors do not endorse Signify.</p>
     </footer>
   </main>;
 }
