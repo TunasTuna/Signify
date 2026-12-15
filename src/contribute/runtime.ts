@@ -28,6 +28,6 @@ export class UnsupportedRuntime extends Error {}
 
 export function trackingMessage(error: unknown, handsOnly = false) {
   if (error instanceof UnsupportedRuntime) return error.message;
-  if (handsOnly) return 'Hand tracking could not start. Retry, or open Words in a fresh tab.';
+  if (handsOnly) return 'Hand tracking could not start. Retry, or reload the page.';
   return 'Tracking could not start. Retry, or open the recorder in a new tab. Download any kept takes before reloading.';
 }

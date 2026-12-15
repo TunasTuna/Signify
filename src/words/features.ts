@@ -1,3 +1,4 @@
+import { recognition as c } from '../config';
 import type { Frame } from '../contribute/sequence';
 
 export const samples = 25;
@@ -21,14 +22,14 @@ export function encode(frames: Frame[], reflect = false) {
     const t = start + duration * i / (samples - 1);
     while (index + 1 < frames.length && frames[index].t_ms + frames[index + 1].t_ms < 2 * t) index++;
     const frame = frames[index];
-    if (Math.abs(frame.t_ms - t) > 200) continue;
+    if (Math.abs(frame.t_ms - t) > c.maxSampleGap) continue;
     let found = false;
     for (let side = 0; side < 2; side++) {
       const hand = (side === 0) !== reflect ? frame.left_hand : frame.right_hand;
       if (hand?.length !== 21) continue;
       const wrist = hand[0];
       const scale = Math.max(...hand.map(p => Math.hypot(p.x - wrist.x, p.y - wrist.y, p.z - wrist.z)));
-      if (!Number.isFinite(scale) || scale < .001) continue;
+      if (!Number.isFinite(scale) || scale < c.minScale) continue;
       const offset = i * frameWidth + side * handWidth;
       hand.forEach((p, j) => {
         raw[offset + 3 * j] = (p.x - wrist.x) / scale * (reflect ? -1 : 1);
@@ -45,7 +46,7 @@ export function encode(frames: Frame[], reflect = false) {
     }
     if (found) seen++;
   }
-  if (seen < 13) return null;
+  if (seen < c.minSeen) return null;
   const middle = raw.slice(12 * frameWidth, 13 * frameWidth);
   const input = new Float32Array(inputWidth);
   for (let i = 0; i < samples; i++) {
