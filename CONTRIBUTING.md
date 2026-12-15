@@ -1,6 +1,6 @@
 # Contributing to Signify
 
-Signify recognizes fingerspelled letters. The [Stage 3 training exercise](ml/words/README.md) runs locally with synthetic motions only. Read the [private recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [privacy notes](docs/data/PRIVACY.md) and [maintainer checklist](docs/data/DECISIONS.md). No public submissions are accepted.
+Signify recognizes fingerspelled letters and includes an [experimental isolated-word model](ml/words/DYNASL.md). The [Stage 3 training exercise](ml/words/README.md) runs locally with synthetic motions only. Read the [private recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [privacy notes](docs/data/PRIVACY.md) and [maintainer checklist](docs/data/DECISIONS.md). No public submissions are accepted.
 
 ## Frontend
 

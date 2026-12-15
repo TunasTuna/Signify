@@ -13,14 +13,14 @@ function unpack(data: string) {
   return bytes;
 }
 
-export async function createTracker() {
+export async function createTracker(handsOnly = false) {
   if (typeof WebAssembly === 'undefined' || !await FilesetResolver.isSimdSupported()) {
     throw new UnsupportedRuntime('WebAssembly SIMD is unavailable on this page. Try a browser that supports it.');
   }
-  return startIsolated(initialize);
+  return startIsolated(() => initialize(handsOnly));
 }
 
-async function initialize() {
+async function initialize(handsOnly: boolean) {
   const files = {
     wasmLoaderPath: 'data:text/javascript;base64,' + loader,
     wasmBinaryPath: 'data:application/wasm;base64,' + wasm,
@@ -29,15 +29,15 @@ async function initialize() {
     baseOptions: { modelAssetBuffer: unpack(hands) }, runningMode: 'VIDEO', numHands: 2,
   });
   try {
-    const body = await PoseLandmarker.createFromOptions(files, {
+    const body = handsOnly ? null : await PoseLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetBuffer: unpack(pose) }, runningMode: 'VIDEO', numPoses: 1,
     });
     return {
       read(video: HTMLVideoElement, time: number, elapsed: number) {
         const result = hand.detectForVideo(video, time);
-        return sample(elapsed, result, body.detectForVideo(video, time).landmarks[0]);
+        return sample(elapsed, result, body?.detectForVideo(video, time).landmarks[0]);
       },
-      close() { hand.close(); body.close(); },
+      close() { hand.close(); body?.close(); },
     };
   } catch (error) {
     hand.close();

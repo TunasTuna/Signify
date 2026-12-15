@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type Frame, type Session, type Take, sequence } from './sequence';
+import { type Frame, type Session, sequence } from './sequence';
 import { createTracker } from './tracker';
 import { trackingMessage } from './runtime';
 
@@ -15,9 +15,16 @@ function cameraMessage(error: unknown) {
 }
 
 export function useRecorder(session: Session, sign: string) {
+  return useCapture((w, h, frames) => sequence(session, sign, w, h, frames));
+}
+
+export function useCapture<T>(
+  finish: (width: number, height: number, frames: Frame[]) => T,
+  { duration = 3000, handsOnly = false } = {},
+) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [seconds, setSeconds] = useState(3);
-  const [take, setTake] = useState<Take | null>(null);
+  const [take, setTake] = useState<T | null>(null);
   const [error, setError] = useState('');
   const video = useRef<HTMLVideoElement>(null);
   const tracker = useRef<Tracker | null>(null);
@@ -59,7 +66,7 @@ export function useRecorder(session: Session, sign: string) {
     }
     setPhase('preparing');
     try {
-      const active = await createTracker();
+      const active = await createTracker(handsOnly);
       if (id !== generation.current || document.hidden) {
         active.close();
         if (id === generation.current) discard();
@@ -69,7 +76,7 @@ export function useRecorder(session: Session, sign: string) {
     } catch (error) {
       if (id === generation.current) {
         discard();
-        setError(trackingMessage(error));
+        setError(trackingMessage(error, handsOnly));
       }
       return;
     }
@@ -102,10 +109,10 @@ export function useRecorder(session: Session, sign: string) {
     const tick = () => {
       const now = performance.now();
       const elapsed = Math.floor(now - start);
-      if (elapsed >= 3000) {
+      if (elapsed >= duration) {
         stop();
         try {
-          setTake(sequence(session, sign, width, height, frames));
+          setTake(finish(width, height, frames));
           setPhase('review');
         } catch (e) {
           setError((e as Error).message);
@@ -118,7 +125,7 @@ export function useRecorder(session: Session, sign: string) {
         setSeconds(Math.ceil(-elapsed / 1000));
       } else {
         setPhase('recording');
-        setSeconds(Math.ceil((3000 - elapsed) / 1000));
+        setSeconds(Math.ceil((duration - elapsed) / 1000));
         if (el.readyState >= 2 && el.currentTime !== last) {
           last = el.currentTime;
           try {

@@ -1,5 +1,7 @@
 # Stage 3 · Training on synthetic movements
 
+For the separate browser model trained on 24 ASL signs, see [Stage 4](DYNASL.md).
+
 This experiment tests whether a small sequence model can distinguish four directions of motion in a single, pre-trimmed clip. It has no ASL examples. Even a perfect score tells us nothing about accuracy on ASL signs.
 
 ## Run locally

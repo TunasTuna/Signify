@@ -1,0 +1,27 @@
+.words .studio { padding-top: 1.5rem; gap: 1.75rem; }
+.words .monitor [role=status][data-center=true] { top: 50%; transform: translate(-50%, -50%); }
+.words .monitor strong { display: block; font-size: 2.75rem; color: #93f6dd; }
+.words summary { font-weight: 600; color: var(--accent); }
+.words ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem .75rem; }
+.words li { text-transform: capitalize; margin: 0; }
+.words .capture label { margin: .25rem 0; }
+.words textarea {
+  display: block;
+  width: 100%;
+  padding: .625rem;
+  margin-top: .375rem;
+  border: 1px solid var(--sub);
+  border-radius: .5rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.words a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+.words footer { max-width: 70rem; margin: 1.75rem auto 0; border-top: 1px solid var(--line); }
+.words footer p { max-width: 85ch; font-size: .9375rem; }
+@media (max-width: 48rem) {
+  .words .studio { gap: 1rem; }
+  .words .prompt { display: contents; }
+  .words .prompt :is(p, label) { margin: 0; }
+  .words details { order: 1; }
+  .words .monitor strong { font-size: 2rem; }
+}

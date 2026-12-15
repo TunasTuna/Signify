@@ -89,9 +89,11 @@ Word data collection is **in preparation**. Submissions are closed. Open **Contr
 
 Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/SPEC.md), [draft consent](docs/data/CONSENT_DRAFT.md), [privacy notes](docs/data/PRIVACY.md) and [pending decisions](docs/data/DECISIONS.md).
 
-### Stage 3 · Isolated words
+### Try a whole word
 
-The website recognizes fingerspelled letters only. The [offline training exercise](ml/words/README.md) uses generated motion patterns to test sequence processing, training and evaluation. No ASL word model has been trained or deployed.
+Open **Words** in the practice header or visit [the local word screen](http://localhost:3000/#/words). Choose your signing hand, start the camera and start the countdown. Make one of the 24 listed signs when prompted. Review the suggestion before adding it to your editable draft. Return to practice to speak it.
+
+The [experimental word model](ml/words/DYNASL.md) runs in the browser and learned from one signer. It can mistake unfamiliar movements for supported words. It cannot translate continuous signing. The [synthetic exercise](ml/words/README.md) and community recorder are separate.
 
 ### Retraining the letter model
 
