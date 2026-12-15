@@ -73,6 +73,10 @@ input.onchange = async () => console.log(await (await import('/ml/unified/bench.
 document.body.prepend(input)
 ```
 
+## Historical comparison
+
+For continuity with the previous audit, the original adjacent split had 667/714 correct, 547/714 after mirroring without correction and 667/714 after correction. The median nearest train–test distance was 1.656. Buffered values are in the [model card](words.md). Use only the buffered comparison for release decisions.
+
 ## Field accuracy — pending
 
 With permission, use the existing recorder locally for isolated supported words. Use different cameras, near and far distances, daylight and low light, dominant hands and varied signers. Keep takes private and outside every training folder. Never use field recordings for training, augmentation or threshold selection. Record attempted labels, failures, corrections, timeouts and rejected inputs. Replay individual takes with ml/replay.mts. Separately practice repeated letters, mixed sequences and ten uninterrupted minutes of rest, entering, leaving and wandering in the live app. Count false pending tokens before cancellation. Fewer than ten in ten minutes passes the idle criterion. Report exact-token accuracy, coverage, false tokens per minute, signer count and equipment as field accuracy separately from all tables. Ask an ASL advisor to check gloss equivalence and variants. More independent signers and varied negative examples are the priority for future gains.

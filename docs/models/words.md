@@ -43,12 +43,7 @@ Both paths use [the same encoder](../../src/words/features.ts). Sample 25 instan
 
 Within each label, reserve the first 100 recordings for training, the next 20 for validation and the last 30 for testing. Drop 31 poorly tracked clips and 17 repeated feature sequences. This leaves 2,359 training, 479 validation and 714 test clips. The trainer chooses the epoch and temperature by validation loss, then uses validation predictions to select a suggestion threshold. No test labels enter those choices.
 
-| Classifier | Correct across all 714 test clips | Macro F1 |
-| --- | ---: | ---: |
-| Center frame | 576 (80.7%) | 0.791 |
-| Five time bins | 667 (93.4%) | 0.924 |
-
-At the 0.70 score threshold, the sequence model withheld 22 predictions. Of 692 remaining predictions, 655 were correct. The browser also asks for a retry if too few frames arrive or motion is negligible. These are dataset results before those additional live checks.
+The browser also requires enough frames and visible movement. Only buffered results are quoted below. The audit command prints both split reports for comparison.
 
 ## Split and leakage audit
 
@@ -68,7 +63,6 @@ For each test clip, take its smallest Euclidean distance to **any** training cli
 
 | Split | Minimum | 5th percentile | Median | 95th percentile | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Original | 0.229 | 0.501 | 1.656 | 4.397 | 7.024 |
 | Buffered | 0.229 | 0.501 | 1.725 | 4.423 | 7.637 |
 
 Neither run had a zero-distance test neighbor or a byte-identical nonempty raw hand frame shared between any two splits. Near-duplicates, shared recording conditions and signer-specific cues can remain. **All clips are from one signer.** Neither split measures generalization to a new signer or an independent session.
@@ -79,7 +73,6 @@ For each test clip, reflect every x coordinate with `1 − x` and exchange hand 
 
 | Model | Original correct | Mirrored without correction | Mirrored with correction | Agreement |
 | --- | ---: | ---: | ---: | ---: |
-| Shipped | 667/714 | 547/714 | 667/714 | 714/714 |
 | Buffered | 666/714 | 534/714 | 666/714 | 714/714 |
 
 This checks reflection and side assignment on existing landmarks. It does not test a left-handed signer, the camera or hand detection on flipped video.
