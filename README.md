@@ -93,7 +93,11 @@ Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/S
 
 Open **Words** in the practice header or visit [the local word screen](http://localhost:3000/#/words). Choose your signing hand, start the camera and start the countdown. Make one of the 24 listed signs when prompted. Review the suggestion before adding it to your editable draft. Return to practice to speak it.
 
-The [experimental word model](ml/words/DYNASL.md) runs in the browser and learned from one signer. It can mistake unfamiliar movements for supported words. It cannot translate continuous signing. The [synthetic exercise](ml/words/README.md) and community recorder are separate.
+The [experimental word model](docs/models/words.md) runs in the browser and learned from one signer. It can mistake unfamiliar movements for supported words. It cannot translate continuous signing. The [synthetic exercise](ml/words/README.md) and community recorder are separate.
+
+### Words dataset and attribution
+
+Signify filtered and converted hand landmarks from **DynASL-24** by Youssef Farhan and Abdessalam Ait Madi, DOI [10.5281/zenodo.21462002](https://doi.org/10.5281/zenodo.21462002), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The authors do not endorse Signify. See [attribution](ATTRIBUTION.md) and the [model card](docs/models/words.md) for the vocabulary, evaluation and retraining steps.
 
 ### Retraining the letter model
 
