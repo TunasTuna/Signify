@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from ml.words.dynasl import WIDTH, evaluate, load, partition
+from ml.words.audit import buffered, neighbors, overlap
 
 
 def test_training_rejects_unverified_data(tmp_path):
@@ -31,3 +32,30 @@ def test_retries_are_counted_in_unfiltered_score():
     result = evaluate(logits, torch.tensor([0, 0, 1]), dict(temperature=1, threshold=.7))
     assert result["accepted"] == 2 and result["accepted_correct"] == 1
     assert result["total"] == 3 and result["correct"] == 1
+
+
+def test_buffer_keeps_original_numbers_after_filtering_and_same_test_set():
+    labels = np.repeat([0, 1], 150)
+    rows = np.zeros((300, WIDTH), dtype=np.float32)
+    rows[:, 0] = np.arange(1, 301)
+    rows[4] = 0
+    rows[104] = rows[42]
+    split = partition(rows, labels)
+    train, val, test = buffered(split, labels)
+    assert test == split[2]
+    for offset in (0, 150):
+        assert offset + 89 in train and offset + 90 not in train
+        assert offset + 100 in val and offset + 109 in val and offset + 110 not in val
+        assert offset + 120 in test and offset + 149 in test
+    assert (len(train), len(val), len(test)) == (179, 19, 60)
+
+
+def test_nearest_training_distance_for_each_test_clip():
+    x = torch.tensor([[0, 0], [20, 0], [3, 4], [19, 0], [20, 0]])
+    result = neighbors(x, [0, 1], [2, 3, 4])
+    assert (result["min"], result["median"], result["max"]) == (0, 1, 5)
+
+
+def test_shared_frames_ignore_missing_hands():
+    hands = np.array([[[0], [1]], [[0], [2]], [[1], [0]]])
+    assert overlap(hands, ([0], [1], [2])) == [0, 0, 1]
