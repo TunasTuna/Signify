@@ -126,8 +126,8 @@ header :focus-visible, .camera button:focus-visible { outline-color: white; }
 }
 
 .contribute-link:hover { background: #1f4844; }
-.pending { position: absolute; inset: 1rem 1rem auto; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
-.pending button { background: #c6f3e7; color: #123531; border-radius: 2rem; padding: .75rem 1rem; }
+.pending { position: absolute; inset: 5rem 1rem auto; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+.pending button:not(:disabled):hover, .pending button { background: #c6f3e7; color: #123531; border-radius: 2rem; padding: .75rem 1rem; }
 #instructions { max-height: 90dvh; overflow: auto; }
 
 /* The preview and its overlays share one frame even when the keyboard opens. */
