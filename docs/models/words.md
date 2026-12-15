@@ -58,10 +58,9 @@ The [source arrays](https://zenodo.org/records/21462002) are ordered alphabetica
 
 | Per-sign sequence numbers (inclusive) | Train | Validation | Test | Top-1 before retries | Macro F1 |
 | --- | --- | --- | --- | ---: | ---: |
-| Original, shipped | 1–100 (2,359) | 101–120 (479) | 121–150 (714) | 667/714 (93.42%) | 0.9241 |
 | Buffered retrain | 1–90 (2,121) | 101–110 (239) | 121–150 (714) | 666/714 (93.28%) | 0.9236 |
 
-The original split places consecutive takes across train/validation (100 and 101) and validation/test (120 and 121) for all 24 signs. No same-sign training take is immediately adjacent to a test take. Validation affects checkpoint and score selection, so correlated neighbors can still inflate results. The buffered run excludes 91–100 and 111–120, reducing this risk while also reducing the amount of training and validation data. The one-clip difference cannot isolate the effect of leakage.
+The original split places consecutive takes across train/validation (100 and 101) and validation/test (120 and 121) for all 24 signs. No same-sign training take is immediately adjacent to a test take. Validation affects checkpoint and score selection, so correlated neighbors can still inflate results. The buffered run excludes 91–100 and 111–120, reducing this risk while also reducing the amount of training and validation data. Differences cannot isolate the effect of leakage.
 
 ### How close are test clips to training clips?
 
@@ -101,6 +100,10 @@ Run `python -m ml.words.unknown ../dynasl` to reproduce the six runs. Each run r
 | SCHOOL, THANKS, WRONG, YES | 79 / 116 |
 
 This estimates the score rule on filtered clips from the same signer. The original 24-class validation set informed the fixed settings. The six smaller models do not measure the shipped model's false matches on truly new signs, background activity or live cameras. No rejection threshold was tuned on these probes. Practice labels pending tokens **Closest match**. A low score yields **Not recognized, try again.** Open-set recognition remains unresolved.
+
+## External replay
+
+On WLASL clips with held-out signer IDs, the browser specialists with segmentation produced the correct single word on 21/54 clips and a word for 6/13 unfamiliar signs. The private 49-class research model failed its gates and is excluded from the application. [Evaluation protocol, calibration and release decision](EVALUATION.md).
 
 ## Limitations
 
