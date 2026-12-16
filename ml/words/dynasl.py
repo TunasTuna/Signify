@@ -50,8 +50,8 @@ def partition(rows, y):
     return buckets
 
 
-def fit(x, y, train, val, *, classes=24):
-    torch.manual_seed(SEED)
+def fit(x, y, train, val, *, classes=24, seed=SEED):
+    torch.manual_seed(seed)
     model = nn.Sequential(nn.Linear(x.shape[1], HIDDEN), nn.ReLU(),
                           nn.Dropout(.3), nn.Linear(HIDDEN, classes))
     optimizer = torch.optim.AdamW(model.parameters(), lr=.003)

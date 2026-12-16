@@ -103,3 +103,22 @@ This estimates the score rule on filtered clips from the same signer. The origin
 ## Limitations
 
 The dataset used MediaPipe Holistic. Webcam framing, signing speed, tracking software, left-handed signing and regional variation may all change results. A confident guess can still be wrong, especially for unlisted signs. This model has no sentence segmentation, facial grammar or dedicated unknown class. Before claiming reliability for other people, evaluate with independent signers, fluent reviewers, varied cameras and out-of-vocabulary movements.
+
+## PopSign v1.0 pilot on unseen signer IDs
+
+The [pilot recipe and commands](../../ml/popsign/README.md) use 159 original game clips (799,569,419 video bytes). We selected 26 training, eight validation and eight test signer IDs with no overlap. The 120 portrait clips at 1944×2592 and 39 at 1080×1920 all reported zero additional rotation. See [PopSign attribution and changes](../../ATTRIBUTION.md). No PopSign checkpoint ships.
+
+All 24 outputs competed on eight shared words. The holdout includes five attempts per word and 12 clips of two completely unseen words. Motion and tracking failures count as misses. Only 18/64 known training clips and 16/40 known test clips passed the existing input checks. This caps measured test accuracy at 40% before classification. Results are specific to this small one-handed phone pilot.
+
+| Model | Top 1 / 40 | Top 3 / 40 | Unknown accepted / 12 | Accepted known / 40 |
+| --- | ---: | ---: | ---: | ---: |
+| Shipped | 1 | 5 | 4 | 12 |
+| Seed 42 | 4 | 8 | 0 | 0 |
+| Seed 43 | 6 | 9 | 0 | 0 |
+| Seed 44 | 6 | 9 | 0 | 0 |
+| Seed 45 | 6 | 8 | 0 | 0 |
+| Seed 46 | 4 | 8 | 0 | 0 |
+
+Five-seed mean top-1 was 13%, top-3 was 21%. Temperatures were 2.5, 2.5, 1.5, 3.0 and 2.0. No cutoff attained 95% validation precision with at least five accepts. Zero false accepts under full abstention provides no evidence of useful rejection. **Retain the shipped model.** Investigate coverage on training footage and have an ASL-fluent advisor review the one-handed variants. Use new evaluation clips for future design choices.
+
+Manifest plus encoded-input SHA-256 for this run was `a18520f723728402efc6b50d61d4b01f69b00aa07a1b37db37a789aeefbf8235`. The extractor and code use local storage. Keep media and derived features outside Git.
