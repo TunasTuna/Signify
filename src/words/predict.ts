@@ -1,3 +1,4 @@
+import { recognition as c } from '../config';
 import type { Frame } from '../contribute/sequence';
 import { encode, inputWidth } from './features';
 import model from './dynasl.json';
@@ -5,7 +6,7 @@ import model from './dynasl.json';
 export const words = model.labels;
 
 // The exporter writes row-major linear weights, then biases, for each layer.
-export function classify(input: Float32Array, weights: Float32Array) {
+export function rank(input: Float32Array, weights: Float32Array) {
   let offset = 0;
   function layer(x: Float32Array, size: number, relu: boolean) {
     const result = new Float32Array(size);
@@ -24,25 +25,34 @@ export function classify(input: Float32Array, weights: Float32Array) {
   }
   const logits = layer(layer(input, model.hidden, true), words.length, false);
   const best = Math.max(...logits);
-  const score = 1 / logits.reduce((total, value) => total + Math.exp(value - best), 0);
-  return { word: words[logits.indexOf(best)], score };
+  const sum = logits.reduce((total, value) => total + Math.exp(value - best), 0);
+  return words.map((word, i) => ({ word, score: Math.exp(logits[i] - best) / sum }))
+    .sort((a,b) => b.score - a.score).slice(0, 3);
 }
 
-export function suggest(frames: Frame[], leftHanded: boolean, weights: Float32Array) {
+export function classify(input: Float32Array, weights: Float32Array) {
+  return rank(input, weights)[0];
+}
+
+export function candidates(frames: Frame[], leftHanded: boolean, weights: Float32Array) {
   const features = encode(frames, leftHanded);
-  if (!features || frames.length < 8) throw Error('Keep your hands in view for the full sign and try again.');
+  if (!features || frames.length < c.minFrames) throw Error('Keep your hands in view for the full sign and try again.');
   // A still pose can get a high softmax score. Require visible movement
   // of at least one joint on a consistently tracked hand.
   const moving = (['left_hand', 'right_hand'] as const).some(side => {
     const hands = frames.flatMap(f => f[side] ? [f[side]] : []);
-    return hands.length >= 6 && hands[0].some((_, j) => {
+    return hands.length >= c.minHandFrames && hands[0].some((_, j) => {
       const x = hands.map(h => h[j].x);
       const y = hands.map(h => h[j].y);
-      return Math.max(...x) - Math.min(...x) >= .02 || Math.max(...y) - Math.min(...y) >= .02;
+      return Math.max(...x) - Math.min(...x) >= c.minTravel || Math.max(...y) - Math.min(...y) >= c.minTravel;
     });
   });
-  if (!moving) throw Error('Too little movement. Make the full sign after the countdown.');
-  const result = classify(features.input, weights);
-  if (!(result.score >= model.threshold)) throw Error('Not recognized, try again.');
+  if (!moving) throw Error('Too little movement. Make the full sign.');
+  return rank(features.input, weights);
+}
+
+export function suggest(frames: Frame[], leftHanded: boolean, weights: Float32Array) {
+  const result = candidates(frames, leftHanded, weights)[0];
+  if (!(result.score >= c.wordConfidence)) throw Error('Not recognized, try again.');
   return result.word;
 }

@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="./docs/signify-banner.png" alt="Signify — ASL fingerspelling translator" width="700">
 
 # Signify
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -10,16 +9,16 @@
 
 </div>
 
-Computer vision powered sign language fingerspelling translator. Signify watches your hand through a webcam, recognizes ASL fingerspelling letters in real time, lets you build up a message by holding each sign steady to confirm it, and speaks the finished message aloud.
+Practice ASL letters and 24 isolated words on one camera. Review the closest matches in your draft and choose Speak to read it aloud.
 
 Built as a two-person portfolio project: computer vision and backend by [TunasTuna](https://github.com/TunasTuna), frontend by [V2.0](https://github.com/Version-20).
 
 ## How it works
 
-1. **MediaPipe Hands** runs in the browser and extracts 21 hand landmark points from the live webcam feed.
-2. Those landmarks are sent to a **FastAPI backend**, which runs them through a small trained classifier and returns the predicted letter and a confidence score.
-3. Holding a sign steady for a set duration **confirms** it, locking the letter into a running message buffer. This avoids false triggers from noisy, momentary predictions.
-4. Once you're done spelling, the message is read aloud using the browser's **Web Speech API**.
+1. Start the camera once. MediaPipe Tasks tracks hands and upper body locally. Practice sends no frames or landmarks to a server.
+2. Hold Space or **Hold to sign** for one letter or moving word. Release to finish. Choose among the three word suggestions or dismiss them. Set your signing hand and enable experimental automatic detection in **How to use**. Add `?debug=1` to see the state and scores.
+3. Dismiss a pending match within 1.5 seconds. Otherwise it joins the draft. Backspace removes the last token. Letters join until a pause over 3.2 seconds. Review before choosing **Speak**.
+4. No continuous ASL interpretation, J or Z motion recognition, or reliable unknown-sign rejection. The browser's Web Speech engine may use a remote voice.
 
 ## Tech stack
 
@@ -27,7 +26,7 @@ Built as a two-person portfolio project: computer vision and backend by [TunasTu
 |---|---|
 | Hand tracking | [MediaPipe Hands](https://developers.google.com/mediapipe) |
 | Sign classifier | PyTorch MLP (63 → 128 → 64 → 26) trained on landmark coordinates |
-| Backend | FastAPI |
+| Legacy API | FastAPI (deprecated) |
 | Frontend | React + TypeScript + Vite |
 | Text-to-speech | Web Speech API (`speechSynthesis`) |
 
@@ -36,7 +35,7 @@ Built as a two-person portfolio project: computer vision and backend by [TunasTu
 The classifier is trained on the [ASL Alphabet dataset](https://www.kaggle.com/datasets/grassknoted/asl-alphabet), with MediaPipe used to extract hand landmarks from each training image rather than training directly on pixels. This keeps the model small and fast enough to run in real time on CPU.
 
 - **Input:** 63 values (21 landmarks × x, y, z), normalized for translation and scale so hand position/distance from camera doesn't affect predictions
-- **Validation accuracy:** 99.18% overall
+- **Parity** — Run `python ml/export_letters.py` with PyTorch and npm packages installed to compare the TypeScript implementation against 64 fixed vectors.
 - Letters involving heavy finger occlusion (M, N) are the hardest to classify, both in the dataset and in practice — this is a known limitation of static-image hand landmark detection, not specific to this model
 
 ## Project structure
@@ -55,7 +54,7 @@ signify/
 │   └── requirements.txt
 ├── src/                       # frontend (React + TypeScript + Vite)
 │   ├── App.tsx
-│   ├── useSignPredictor.ts      # MediaPipe extraction + live backend calls
+│   ├── useSignPredictor.ts      # local tracking and recognition
 │   ├── main.tsx
 │   └── types.ts
 ├── CONTRACT.md                # the frontend/backend API contract
@@ -64,15 +63,7 @@ signify/
 
 ## Running it locally
 
-For letter practice, use Python 3.11 and Node 24 in separate terminals. See [contributor setup](CONTRIBUTING.md) for tests and environment overrides. The local sign recorder needs only the frontend.
-
-**Backend**
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
+Use Node 24. The backend is optional. See [contributor setup](CONTRIBUTING.md) for tests.
 
 **Frontend**
 
@@ -91,7 +82,7 @@ Read the [recording guide](docs/data/CONTRIBUTING_DATA.md), [format](docs/data/S
 
 ### Try a whole word
 
-Open **Words** in the practice header or visit [the local word screen](http://localhost:3000/#/words). Choose your signing hand, start the camera and start the countdown. Make one of the 24 listed signs when prompted. Review the suggestion before adding it to your editable draft. Return to practice to speak it.
+Keep both hands in view for one complete sign. See [push-to-sign replay results](docs/models/practice.md). Replay a private JSON file containing chronological `frames` with `node --import tsx ml/replay.mts <path>` or use `--idle` for a synthetic ten-minute check. Keep files outside Git.
 
 The [experimental word model](docs/models/words.md) runs in the browser and learned from one signer. It can mistake unfamiliar movements for supported words. It cannot translate continuous signing. The [synthetic exercise](ml/words/README.md) and community recorder are separate.
 

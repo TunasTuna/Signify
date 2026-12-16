@@ -1,3 +1,5 @@
+> Deprecated. The browser classifies hands locally. This API remains available to legacy clients.
+
 # Signify API Contract
 
 This is the agreed interface between the frontend (bro) and the backend/model (you).

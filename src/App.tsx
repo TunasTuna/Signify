@@ -1,3 +1,5 @@
+import { words } from './words/predict';
+import { join, type Entry, type Token } from './words/tokens';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { flushSync } from 'react-dom';
 import { recognition } from './config';
@@ -111,7 +113,15 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
     return () => window.removeEventListener('keydown', restore);
   }, [expanded]);
 
-  const live = useSignPredictor(videoRef, !mock && cameraStatus === 'connected');
+  const [left, setLeft] = useState(() => {
+    try { return localStorage.getItem('signify-hand') === 'left'; } catch { return false; }
+  });
+  const [auto, setAuto] = useState(false);
+  const debug = new URLSearchParams(location.search).get('debug') === '1';
+  const [pending, setPending] = useState<Token[]>([]);
+  const history = useRef<Entry[]>([]);
+  const queue = useCallback((item: Token) => setPending(q => [...q, item]), []);
+  const live = useSignPredictor(videoRef, !mock && cameraStatus === 'connected', left, auto, queue);
   const [simulated, setPrediction] = useState<Prediction>({
     sign: null,
     confidence: 0,
@@ -206,7 +216,8 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
   }, []);
 
   useEffect(() => {
-    if ((!mock && cameraStatus !== 'connected') || (mock && !isMockStreamRunning && !manual)) {
+    if (!mock) return;
+    if (!isMockStreamRunning && !manual) {
       publish(initialHold);
       setAdded('');
       return;
@@ -215,21 +226,57 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
     const next = advance(previous, prediction, prediction.capturedAt ?? performance.now(), holdDurationMs);
     publish(next);
     if (next.progress === 100 && previous.progress !== 100 && next.sign) {
-      setMessageBuffer(text => text + next.sign);
+      queue({ sign: next.sign, at: performance.now(), kind: 'letter' });
       setCleared('');
-      setAdded(next.sign);
+
     } else if (next.progress !== 100) {
       setAdded('');
     }
   }, [prediction, cameraStatus, isMockStreamRunning, manual, holdDurationMs, publish]);
 
+  function dismiss(item: Token) {
+    setPending(q => q.filter(token => token !== item));
+  }
+
+  useEffect(() => {
+    const item = pending[0];
+    if (!item) return;
+    const timer = setTimeout(() => {
+      const entry = join(messageBuffer, history.current.at(-1), item);
+      history.current = [...history.current.slice(-99), entry];
+      setMessageBuffer(entry.after);
+      setCleared('');
+      setAdded(item.sign);
+      dismiss(item);
+    }, Math.max(0, item.at + recognition.pendingMs - performance.now()));
+    return () => clearTimeout(timer);
+  }, [pending, messageBuffer, setMessageBuffer]);
+
+  function removeLast() {
+    if (pending.length) {
+      dismiss(pending.at(-1)!);
+      return true;
+    }
+    const last = history.current.at(-1);
+    if (!last || messageBuffer !== last.after) return false;
+    history.current.pop();
+    setMessageBuffer(last.before);
+    setAdded('');
+    return true;
+  }
+
   function changeDraft(text: string) {
+    history.current = [];
+    setPending([]);
     setCleared('');
     setAdded('');
     setMessageBuffer(text);
   }
 
   function handleClearBuffer() {
+    history.current = [];
+    setPending([]);
+    if (!mock) live.controls.current?.cancel();
     publish(cancelHold(current.current, prediction.sign));
     speech.stop();
     if (messageBuffer) setCleared(messageBuffer);
@@ -239,6 +286,13 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
 
   function edit(insert: '' | ' ') {
     const field = editor.current!;
+    if (!insert && (pending.length || field.selectionStart === field.selectionEnd) && removeLast()) return;
+    if (insert && pending.length) {
+      const appended = pending.reduce<Entry>((last, item) =>
+        join(last?.after ?? messageBuffer, last, item), history.current.at(-1));
+      changeDraft(appended.after + ' ');
+      return;
+    }
     const { text, caret } = editMessage(field.value, field.selectionStart, field.selectionEnd, insert);
     flushSync(() => changeDraft(text));
     field.focus();
@@ -250,7 +304,7 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
     const words = messageBuffer.match(/\S+/g)?.length ?? 0;
     return `${chars} char${chars === 1 ? '' : 's'} · ${words} word${words === 1 ? '' : 's'}`;
   }, [messageBuffer]);
-  const { progress } = hold;
+  const { progress } = mock ? hold : live;
   const isSpeaking = speech.speaking;
   const isConfidenceTooLow = prediction.sign !== null && prediction.confidence < recognition.confidence;
   const connected = cameraStatus === 'connected';
@@ -261,12 +315,12 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
   const themeLabel = isDarkMode ? 'Switch to light mode' : 'Switch to dark mode';
   const blocked = hold.blocked && hold.blocked === prediction.sign;
   const feedback = !mock && live.error ? 'Prediction paused'
-    : isConfidenceTooLow ? 'Adjust your hand'
+    : !mock ? live.hint
+    : isConfidenceTooLow ? 'Not recognized, try again'
     : added ? `Added ${added}`
     : blocked ? 'Lower your hand'
     : mock && !manual && !isMockStreamRunning ? 'Simulator paused'
     : prediction.sign ? 'Hold steady'
-    : live.status === 'checking' ? 'Connecting…'
     : 'Show one hand';
   const percentage = Math.round(prediction.confidence * 100);
 
@@ -275,7 +329,6 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
       <div className="practice">
         <header>
           <h1><span className="mark"><Hand size={24} /></span>Signify</h1>
-          <a className="word-link" href="#/words">Words</a>
           <a className="contribute-link" href="#/contribute" aria-label="Contribute a sign">
             <Plus size={18} aria-hidden="true" />
             <span>Contribute<span className="link-detail"> a sign</span></span>
@@ -300,27 +353,33 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
         </header>
         <aside id="instructions" popover="auto" aria-labelledby="instructions-title">
           <div className="row">
-            <h2 id="instructions-title">ASL fingerspelling</h2>
+            <h2 id="instructions-title">ASL practice</h2>
             <button className="icon-button" popoverTarget="instructions" popoverTargetAction="hide"
               aria-label="Close instructions"><X /></button>
           </div>
           <ol>
-            <li>Start the camera and allow access. Keep one hand in view.</li>
-            <li>Check the predicted letter. Hold it steady until the bar fills and the letter appears in your message.</li>
-            <li>Lower your hand between repeated letters. Edit the text, then choose Speak message to hear it.</li>
+            <li>Start the camera once. Frame both hands and your upper body.</li>
+            <li>Hold Space or the sign button for one gesture. Release after a steady letter or a moving word. Choose a word to add it.</li>
+            <li>Dismiss a pending match within 1.5 seconds or let it join your message. Review it before choosing Speak.</li>
           </ol>
-          <p>The full camera frame is visible by default. Fill preview crops the edges. Choose Fit frame to see the whole image again.</p>
-          <p>The arrows move the prediction to the other side. Expand the camera to hide your message. Press Escape or choose Show message to return.</p>
-          <p>Signify reads individual handshapes. It can’t follow the motion in J or Z.</p>
-          <p>Video stays on your device. Only hand coordinates go to the prediction service.</p>
+          <label>Signing hand <select value={left ? 'left' : 'right'} onChange={e => {
+            setLeft(e.target.value === 'left');
+            try { localStorage.setItem('signify-hand', e.target.value); } catch { /* Session only. */ }
+          }}><option value="right">Right</option><option value="left">Left</option></select></label>
+          <p><label><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> Automatic detection (experimental)</label></p>
+          <p>Automatic detection can add unintended letters. Lower your hand between repeated signs.</p>
+          <p>Only isolated signs. J and Z require motion and are unsupported. Unknown signs can look like familiar words.</p>
+          <details><summary>24 supported words</summary><p>{words.join(' · ')}</p></details>
+          <p>Word model trained on one signer. DynASL-24 by Youssef Farhan and Abdessalam Ait Madi, CC BY 4.0. Filtered hand landmarks.</p>
+          <p>Video and landmarks stay on this device. Fit frame shows the whole image. Expand camera hides the editor until you press Escape.</p>
           <dl>
-            <div><dt>Prediction service</dt><dd>{mock ? 'Simulator' : live.status}</dd></div>
+            <div><dt>Recognition</dt><dd>{mock ? 'Simulator' : live.status}</dd></div>
             <div><dt>Hold time</dt><dd>{holdDurationMs / 1000} s</dd></div>
             <div><dt>Model confidence</dt><dd>{prediction.sign ? prediction.confidence.toFixed(2) : '—'}</dd></div>
           </dl>
         </aside>
 
-        <section className="camera" aria-label="ASL fingerspelling camera">
+        <section className="camera" aria-label="ASL practice camera">
           <video ref={videoRef} hidden={!connected} className={fillPreview ? 'fill-preview' : ''}
             autoPlay playsInline muted aria-label="Mirrored camera preview" />
 
@@ -342,10 +401,18 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
           {connected && !mock && live.error && (
             <div className="problem" role="alert">
               <span>{live.error}</span>
-              <button onClick={live.retry}>{live.status === 'tracking failed' ? 'Retry tracking' : 'Retry now'}</button>
+              <button onClick={live.retry}>Retry tracking</button>
             </div>
           )}
 
+          {connected && !mock && debug && <output className="diagnostics">
+            {auto ? 'Auto' : 'Manual'} · {live.phase} · {left ? 'Left' : 'Right'} · {live.progress}%
+            {live.choices.map(m => ' · ' + m.word + ' ' + m.score.toFixed(2))}
+          </output>}
+          <div className="pending" aria-live="polite">
+            {pending.map(item => <button key={item.at} onClick={() => dismiss(item)}
+              aria-label={'Dismiss pending ' + item.sign}>Closest match · {item.sign} <X size={18} /></button>)}
+          </div>
           {(connected || mock) && (
             <div className="overlay" data-swapped={swapped}>
               <div className="prediction">
@@ -379,6 +446,35 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
           <span className="sr-only" role="status">{added && `Added ${added} to your message`}</span>
         </section>
 
+        {connected && !mock && live.ready && (
+          <div className="sign-bar">
+            {live.choices.length > 0 ? <>
+              <span>Closest matches</span>
+              {live.choices.map(match => <button key={match.word} onClick={() => {
+                queue({ sign: match.word, at: performance.now(), kind: 'word' });
+                live.controls.current?.clear();
+              }}>{match.word}</button>)}
+              <button aria-label="Dismiss matches" onClick={() => live.controls.current?.clear()}><X /></button>
+            </> : auto ? <button onClick={() => setAuto(false)}>Auto on · Switch to hold</button> :
+              <button className="press" aria-keyshortcuts="Space" onContextMenu={e => e.preventDefault()}
+                onPointerDown={e => {
+                  if (e.button !== 0 || !e.isPrimary) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  live.controls.current?.start();
+                }}
+                onPointerUp={e => { if (e.isPrimary) live.controls.current?.end(); }}
+                onPointerCancel={() => live.controls.current?.cancel()}
+                onKeyDown={e => {
+                  if (![' ', 'Enter'].includes(e.key)) return;
+                  e.preventDefault();
+                  if (!e.repeat) live.controls.current?.start();
+                }}
+                onKeyUp={e => { if ([' ', 'Enter'].includes(e.key)) live.controls.current?.end(); }}
+                onBlur={() => { if (!live.choices.length) live.controls.current?.cancel(); }}>
+                <Hand size={20} /> Hold to sign <kbd>Space</kbd>
+              </button>}
+          </div>
+        )}
         <section className="composer" hidden={expanded} id="editor" aria-label="Message editor">
           <div className="row">
             <label htmlFor="message-buffer-input">Your message</label>
@@ -391,16 +487,20 @@ export default function App({ messageBuffer, setMessageBuffer }: PracticeProps) 
           <textarea
             id="message-buffer-input" ref={editor} dir="auto" rows={1}
             className={messageBuffer.length > 30 ? 'long' : ''}
+            onKeyDown={e => {
+              if (e.key === 'Backspace' && !e.nativeEvent.isComposing &&
+                  e.currentTarget.selectionStart === messageBuffer.length && removeLast()) e.preventDefault();
+            }}
             value={messageBuffer} onChange={event => changeDraft(event.target.value)}
             placeholder="Sign or type a message"
           />
           <div className="tools">
             <button id="btn-space" aria-label="Space" title="Space" onClick={() => edit(' ')}><Space /><span>Space</span></button>
-            <button id="btn-backspace" aria-label="Backspace" title="Backspace" onClick={() => edit('')} disabled={!messageBuffer}>
+            <button id="btn-backspace" aria-label="Backspace" title="Backspace" onClick={() => edit('')} disabled={!messageBuffer && !pending.length}>
               <Delete /><span>Backspace</span>
             </button>
             <button id="btn-clear" aria-label="Clear" title="Clear" onClick={handleClearBuffer}
-              disabled={!messageBuffer && !prediction.sign && !hold.sign}>
+              disabled={!pending.length && !messageBuffer && !prediction.sign && !hold.sign}>
               <Trash2 /><span>Clear</span>
             </button>
           </div>
