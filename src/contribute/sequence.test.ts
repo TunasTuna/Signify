@@ -3,7 +3,7 @@ import Ajv from 'ajv/dist/2020';
 import formats from 'ajv-formats';
 import schema from '../../docs/data/sequence.schema.json';
 import vocabulary from '../../docs/data/vocabulary.json';
-import { exportTake, sample, sequence, trim, wordLabel } from './sequence';
+import { exportLetter, staticLetters, exportTake, sample, sequence, trim, wordLabel } from './sequence';
 
 const session = { id: '00000000-0000-4000-8000-000000000001', agreedAt: '2026-01-01T00:00:00.000Z', experience: '' };
 const pose = Array.from({ length: 33 }, (_, i) => ({ x: i / 33, y: .5, z: 0, visibility: 1, extra: 'ignore' }));
@@ -89,4 +89,16 @@ describe('custom prompts', () => {
     }
     expect(() => sequence(session, 'lowercase', 640, 480, build().frames)).toThrow();
   });
+});
+
+it('keeps letter checks outside the word submission format', () => {
+  const take = sequence(session, 'LETTER-A', 640, 480, [frame(0), frame(100), frame(200)]);
+  const item = JSON.parse(exportLetter(take, 'A'));
+  expect(item.format).toBe('signify-letter-check-1');
+  expect(item.take.consent).toEqual(take.consent);
+  expect(item.letter).toBe('A');
+  expect(staticLetters).toHaveLength(24);
+  expect(staticLetters).not.toContain('J');
+  expect(staticLetters).not.toContain('Z');
+  expect(() => exportLetter(take, 'B')).toThrow();
 });

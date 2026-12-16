@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Download, Hand, Moon, Sun, VideoOff } from 'lucide-react';
 import consent from '../../docs/data/CONSENT_DRAFT.md?raw';
 import submission from '../../docs/data/SUBMISSION.md?raw';
-import { levels, terms, signs, wordLabel, wordLimit, type Session, type Take, exportTake } from './sequence';
+import { levels, terms, signs, wordLabel, wordLimit, type Session, type Take, exportTake, exportLetter, staticLetters } from './sequence';
 import { Replay } from './Replay';
 import { useRecorder } from './useRecorder';
 import './contribute.css';
@@ -16,11 +16,14 @@ function paragraphs(text: string) {
 const [heading, review, ...agreement] = paragraphs(consent);
 const [closed, ...instructions] = paragraphs(submission);
 
-function download(take: Take, number: number) {
-  const file = new Blob([exportTake(take)], { type: 'application/json' });
+type Saved = Take & { checkLetter?: string };
+
+function download(item: Saved, number: number) {
+  const { checkLetter, ...take } = item;
+  const file = new Blob([checkLetter ? exportLetter(take, checkLetter) : exportTake(take)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
-  a.download = `signify-${take.sign_status === 'proposed' ? 'proposed' : take.sign}-${number}.json`;
+  a.download = checkLetter ? `signify-letter-${checkLetter}-${number}.json` : `signify-${take.sign_status === 'proposed' ? 'proposed' : take.sign}-${number}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -29,9 +32,10 @@ function Studio({ session }: { session: Session }) {
   const [preset, setPreset] = useState(signs[0]);
   const [custom, setCustom] = useState(false);
   const [word, setWord] = useState('');
-  const sign = custom ? wordLabel(word) : preset;
+  const [letter, setLetter] = useState('');
+  const sign = letter ? 'LETTER-' + letter : custom ? wordLabel(word) : preset;
   const invalid = custom && word.length > 0 && !sign;
-  const [kept, setKept] = useState<Take[]>([]);
+  const [kept, setKept] = useState<Saved[]>([]);
   const { phase, video, prepare, discard, record, take, seconds, error } = useRecorder(session, sign);
   const [notice, setNotice] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
@@ -41,11 +45,12 @@ function Studio({ session }: { session: Session }) {
   const recording = phase === 'recording';
   function changePrompt(isCustom: boolean, selected = preset) {
     discard();
+    setLetter('');
     setCustom(isCustom);
     setPreset(selected);
     setNotice('');
   }
-  const next = () => changePrompt(false, signs[(signs.indexOf(sign) + 1) % signs.length]);
+  const next = () => letter ? setLetter(staticLetters[(staticLetters.indexOf(letter) + 1) % staticLetters.length]) : changePrompt(false, signs[(signs.indexOf(sign) + 1) % signs.length]);
   const start = () => {
     if (!sign) return;
     setNotice('');
@@ -53,11 +58,11 @@ function Studio({ session }: { session: Session }) {
   };
   const keep = () => {
     if (!take) return;
-    setKept([...kept, take]);
+    setKept([...kept, letter ? { ...take, checkLetter: letter } : take]);
     discard();
     setNotice('Take kept in this tab. Download it below before leaving.');
   };
-  function save(item: Take, number: number) {
+  function save(item: Saved, number: number) {
     try {
       download(item, number);
     } catch {
@@ -88,10 +93,22 @@ function Studio({ session }: { session: Session }) {
     <div className="prompt">
       <h1 tabIndex={-1} ref={title}>Record a sign</h1>
       <div className="prompt-mode" role="group" aria-label="Choose a prompt">
-        <button disabled={!idle} aria-pressed={!custom} onClick={() => changePrompt(false)}>From list</button>
-        <button disabled={!idle} aria-pressed={custom} onClick={() => changePrompt(true)}>Other word</button>
+        <button disabled={!idle} aria-pressed={!custom && !letter} onClick={() => changePrompt(false)}>From list</button>
+        <button disabled={!idle} aria-pressed={custom && !letter} onClick={() => changePrompt(true)}>Other word</button>
+        <button disabled={!idle} aria-pressed={!!letter} onClick={() => {
+          changePrompt(false);
+          setLetter('A');
+        }}>Letter check</button>
       </div>
-      {custom ? <>
+      {letter ? <>
+        <label>Letter to hold
+          <select disabled={!idle} value={letter} onChange={e => setLetter(e.target.value)}>
+            {staticLetters.map(g => <option key={g}>{g}</option>)}
+          </select>
+        </label>
+        <p>Hold one letter for three seconds. J and Z require motion and are unsupported.</p>
+        <p>Private evaluation only. These landmark files stay local. Keep them separate from word recordings.</p>
+      </> : custom ? <>
         <label htmlFor="custom-word">Your word</label>
         <input id="custom-word" type="text" value={word} disabled={!idle} placeholder="e.g. COFFEE"
           autoComplete="off" spellCheck={false} aria-invalid={invalid} aria-describedby="word-help word-status"
@@ -106,7 +123,7 @@ function Studio({ session }: { session: Session }) {
           {signs.map(s => <option key={s}>{s}</option>)}
         </select>
       </label>}
-      <p>Frame your upper body, including both hands and hips. After the countdown, sign naturally for three seconds.</p>
+      <p>Frame your upper body, including both hands and hips. {letter ? 'Keep the letter still after the countdown.' : 'After the countdown, sign naturally for three seconds.'}</p>
       <p>Only the movement of your hands and upper body will appear in the replay.</p>
     </div>
     <div className="capture">
@@ -122,7 +139,7 @@ function Studio({ session }: { session: Session }) {
       <div className="actions">
         {idle && <>
           <button className="cta" aria-keyshortcuts="Alt+R" disabled={!sign} onClick={start}>{kept.length ? 'Record another take' : 'Start camera'}</button>
-          <button aria-keyshortcuts="Alt+N" onClick={next}>Next sign <ArrowRight /></button>
+          <button aria-keyshortcuts="Alt+N" onClick={next}>{letter ? 'Next letter' : 'Next sign'} <ArrowRight /></button>
         </>}
         {ready && <button className="cta" aria-keyshortcuts="Alt+R" onClick={record}>Start countdown</button>}
         {!idle && !take && <button aria-keyshortcuts="Escape" onClick={discard}>Cancel</button>}
@@ -141,7 +158,7 @@ function Studio({ session }: { session: Session }) {
       <h2>Kept takes ({kept.length})</h2>
       <p>Leaving this page clears all takes from memory. Downloads stay on your device.</p>
       {kept.map((item, i) => <div className="saved" key={i}>
-        <strong>{item.sign} · Take {i + 1}{item.sign_status === 'proposed' && ' · Proposed'}</strong>
+        <strong>{item.sign} · Take {i + 1}{item.checkLetter ? ' · Private check' : item.sign_status === 'proposed' && ' · Proposed'}</strong>
         <button aria-label={`Download JSON for ${item.sign} take ${i + 1}`} onClick={() => save(item, i + 1)}>
           <Download /> Download JSON
         </button>

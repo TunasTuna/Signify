@@ -119,3 +119,15 @@ export function exportTake(take: Take) {
   if (new TextEncoder().encode(json).length > 2_000_000) throw Error('Take too large. Record again.');
   return json;
 }
+
+export const staticLetters = Array.from('ABCDEFGHIKLMNOPQRSTUVWXY');
+
+// Separate wrapper prevents a letter from entering the word training loader.
+export function exportLetter(take: Take, letter: string) {
+  if (!staticLetters.includes(letter) || take.sign !== 'LETTER-' + letter || take.sign_status !== 'proposed') {
+    throw Error('Invalid letter prompt');
+  }
+  const json = JSON.stringify({ format: 'signify-letter-check-1', letter, take });
+  if (new TextEncoder().encode(json).length > 2_000_000) throw Error('Take too large');
+  return json;
+}
