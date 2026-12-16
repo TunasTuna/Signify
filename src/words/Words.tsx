@@ -19,7 +19,7 @@ export default function Words({ message, onChange }: { message: string; onChange
   const status = {
     idle: 'Camera off', preparing: 'Preparing hand tracking…', requesting: 'Allow camera access to continue.',
     ready: 'Check your framing', countdown: `Get ready · ${seconds}`,
-    recording: `Sign now · ${seconds}`, review: 'Possible match',
+    recording: `Sign now · ${seconds}`, review: 'Closest match',
   }[phase];
 
   function add() {
@@ -62,6 +62,7 @@ export default function Words({ message, onChange }: { message: string; onChange
           </div>
         </div>
         {error && <p role="alert">{error}</p>}
+        {word && <p>Check the match before adding it. Even an unlisted sign can produce a match.</p>}
         <div className="actions">
           {word && <button className="cta" onClick={add}>Add {word} to draft</button>}
           {(idle || word) && <button className={idle ? 'cta' : ''} onClick={() => { setNotice(''); void prepare(); }}>

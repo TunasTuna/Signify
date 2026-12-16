@@ -95,6 +95,8 @@ Open **Words** in the practice header or visit [the local word screen](http://lo
 
 The [experimental word model](docs/models/words.md) runs in the browser and learned from one signer. It can mistake unfamiliar movements for supported words. It cannot translate continuous signing. The [synthetic exercise](ml/words/README.md) and community recorder are separate.
 
+**Single-signer evaluation.** With ten recordings set aside between splits, a retrained model classified 666 of 714 test clips correctly (93.3%). The same person supplied training and test clips. [See the audit](docs/models/words.md#split-and-leakage-audit) before applying this result to new signers.
+
 ### Words dataset and attribution
 
 Signify filtered and converted hand landmarks from **DynASL-24** by Youssef Farhan and Abdessalam Ait Madi, DOI [10.5281/zenodo.21462002](https://doi.org/10.5281/zenodo.21462002), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The authors do not endorse Signify. See [attribution](ATTRIBUTION.md) and the [model card](docs/models/words.md) for the vocabulary, evaluation and retraining steps.

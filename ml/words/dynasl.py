@@ -18,7 +18,7 @@ HIDDEN = 96
 SEED = 42
 
 
-def load(root):
+def load(root, *, view="original"):
     for name, expected in FILES.items():
         with (root / name).open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
@@ -26,7 +26,7 @@ def load(root):
     x = np.load(root / "X_data.npy", mmap_mode="r", allow_pickle=False)
     labels, y = np.unique(np.load(root / "y_labels.npy", allow_pickle=False), return_inverse=True)
     # 92 pose values, two 21x3 hands, then engineered features. Use hands alone.
-    result = subprocess.run(["node", "--import", "tsx", "ml/words/encode.mts"],
+    result = subprocess.run(["node", "--import", "tsx", "ml/words/encode.mts", view],
                             input=x[:, :, 92:218].tobytes(), stdout=subprocess.PIPE, check=True)
     rows = np.frombuffer(result.stdout, dtype="<f4").reshape(len(y), WIDTH + 136)
     return rows, y, [label.upper() for label in labels]
@@ -50,10 +50,10 @@ def partition(rows, y):
     return buckets
 
 
-def fit(x, y, train, val):
+def fit(x, y, train, val, *, classes=24):
     torch.manual_seed(SEED)
     model = nn.Sequential(nn.Linear(x.shape[1], HIDDEN), nn.ReLU(),
-                          nn.Dropout(.3), nn.Linear(HIDDEN, 24))
+                          nn.Dropout(.3), nn.Linear(HIDDEN, classes))
     optimizer = torch.optim.AdamW(model.parameters(), lr=.003)
     loss_fn = nn.CrossEntropyLoss()
     best = float("inf")
