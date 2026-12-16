@@ -14,9 +14,9 @@ npm run build
 npm run preview
 ```
 
-Use the printed preview URL with `/#/contribute`. For development use `npm run dev` on port 3000. The first dev or build step downloads the pinned Hand Landmarker and Pose Landmarker Lite assets from Google, verifies their digests and caches them under ignored `.cache/signify`. WASM comes from the locked Tasks Vision package. Vite embeds these in the lazy contribution page. Expect a large chunk warning (about 16.5 MB compressed). Do not commit these assets. On restricted networks prepopulate the two .task files in that cache from a trusted build. The same checksum checks apply.
+Use the printed preview URL with `/#/contribute`. For development use `npm run dev` on port 3000. The first dev or build step downloads the pinned Hand Landmarker and Pose Landmarker Lite assets from Google, verifies their digests and caches them under ignored `.cache/signify`. WASM comes from the locked Tasks Vision package. Vite embeds these in a shared lazy tracker. Expect a large chunk warning (about 16.5 MB compressed). Do not commit these assets. On restricted networks prepopulate the two .task files in that cache from a trusted build. The same checksum checks apply.
 
-After initial page load, use the browser Network panel offline to test consent, cancellation, replay and download. Practice loads its own legacy Hands assets and communicates with the backend. The recorder does neither. The existing practice suite uses Node's test runner and recorder logic uses Vitest. Use synthetic points only in automated tests.
+After initial page load, use the browser Network panel offline to test consent, cancellation, replay and download. Practice and recording both run locally. The existing practice suite uses Node's test runner and recorder logic uses Vitest. Use synthetic points only in automated tests.
 
 ## Python
 
@@ -28,7 +28,7 @@ python -m pytest -q backend tools
 python -m uvicorn main:app --app-dir backend --port 8000
 ```
 
-For practice, run the frontend dev server in another terminal. Check [health](http://127.0.0.1:8000/health), start the camera and hold a letter. Confirm one insertion, lower your hand and repeat. See [the API contract](CONTRACT.md). For overrides see [.env.example](.env.example). Set process environment variables before starting the service. Only public frontend configuration belongs in VITE_ variables.
+The API above is deprecated. Practice works with the backend stopped. Start the camera, hold a letter, confirm one insertion, lower your hand and repeat.
 
 ## Review a change
 

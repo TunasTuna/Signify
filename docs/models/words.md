@@ -4,7 +4,9 @@
 
 This experimental browser classifier helps learners practice one isolated ASL sign and review a possible word before editing their message. It cannot interpret conversations or assess a person's signing ability.
 
-Open **Words** from practice. Choose the hand you sign with, frame your hands and upper body, start the camera, then start the countdown. Sign once during the two-second window. Review the suggestion and add it to your draft or retry. No word is inserted or spoken automatically. The camera stops after each attempt.
+Practice uses the same camera for held letters and moving signs. Set left-handed signing in help if needed. Pause after one movement and lower your hands. Dismiss a pending closest match within 1.5 seconds or edit it before speaking.
+
+Training stores 25 frames without reliable capture FPS. The trainer's 60 ms increments preserve order. Practice samples at most once per 60 ms, keeps up to two seconds and resamples each segment to 25 positions. Clip scores exclude tracking and segmentation.
 
 ## Source and attribution
 
@@ -98,7 +100,7 @@ Run `python -m ml.words.unknown ../dynasl` to reproduce the six runs. Each run r
 | NO, NOT, PLEASE, SAD | 100 / 120 |
 | SCHOOL, THANKS, WRONG, YES | 79 / 116 |
 
-This estimates the score rule on filtered clips from the same signer. The original 24-class validation set informed the fixed settings. The six smaller models do not measure the shipped model's false matches on truly new signs, background activity or live cameras. No rejection threshold was tuned on these probes. Words displays **Closest match** and asks the user to check it before adding anything. A low score yields **Not recognized, try again.** Open-set recognition remains unresolved.
+This estimates the score rule on filtered clips from the same signer. The original 24-class validation set informed the fixed settings. The six smaller models do not measure the shipped model's false matches on truly new signs, background activity or live cameras. No rejection threshold was tuned on these probes. Practice labels pending tokens **Closest match**. A low score yields **Not recognized, try again.** Open-set recognition remains unresolved.
 
 ## Limitations
 
