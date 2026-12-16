@@ -88,6 +88,10 @@ The [experimental word model](docs/models/words.md) runs in the browser and lear
 
 **Single-signer evaluation.** With ten recordings set aside between splits, a retrained model classified 666 of 714 test clips correctly (93.3%). The same person supplied training and test clips. [See the audit](docs/models/words.md#split-and-leakage-audit) before applying this result to new signers.
 
+### How well does it work for new signers?
+
+On held-out WLASL signer IDs the browser pipeline emitted the correct word on 21 of 54 isolated replays. It accepted 6 of 13 unfamiliar signs as words. These are replay results. Field accuracy is unknown. The separate private unified model failed its release gates and is excluded from the build. See [evaluation and reproduction](docs/models/EVALUATION.md).
+
 ### Words dataset and attribution
 
 Signify filtered and converted hand landmarks from **DynASL-24** by Youssef Farhan and Abdessalam Ait Madi, DOI [10.5281/zenodo.21462002](https://doi.org/10.5281/zenodo.21462002), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The authors do not endorse Signify. See [attribution](ATTRIBUTION.md) and the [model card](docs/models/words.md) for the vocabulary, evaluation and retraining steps.

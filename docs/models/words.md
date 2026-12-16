@@ -43,12 +43,7 @@ Both paths use [the same encoder](../../src/words/features.ts). Sample 25 instan
 
 Within each label, reserve the first 100 recordings for training, the next 20 for validation and the last 30 for testing. Drop 31 poorly tracked clips and 17 repeated feature sequences. This leaves 2,359 training, 479 validation and 714 test clips. The trainer chooses the epoch and temperature by validation loss, then uses validation predictions to select a suggestion threshold. No test labels enter those choices.
 
-| Classifier | Correct across all 714 test clips | Macro F1 |
-| --- | ---: | ---: |
-| Center frame | 576 (80.7%) | 0.791 |
-| Five time bins | 667 (93.4%) | 0.924 |
-
-At the 0.70 score threshold, the sequence model withheld 22 predictions. Of 692 remaining predictions, 655 were correct. The browser also asks for a retry if too few frames arrive or motion is negligible. These are dataset results before those additional live checks.
+The browser also requires enough frames and visible movement. Only buffered results are quoted below. The audit command prints both split reports for comparison.
 
 ## Split and leakage audit
 
@@ -58,10 +53,9 @@ The [source arrays](https://zenodo.org/records/21462002) are ordered alphabetica
 
 | Per-sign sequence numbers (inclusive) | Train | Validation | Test | Top-1 before retries | Macro F1 |
 | --- | --- | --- | --- | ---: | ---: |
-| Original, shipped | 1–100 (2,359) | 101–120 (479) | 121–150 (714) | 667/714 (93.42%) | 0.9241 |
 | Buffered retrain | 1–90 (2,121) | 101–110 (239) | 121–150 (714) | 666/714 (93.28%) | 0.9236 |
 
-The original split places consecutive takes across train/validation (100 and 101) and validation/test (120 and 121) for all 24 signs. No same-sign training take is immediately adjacent to a test take. Validation affects checkpoint and score selection, so correlated neighbors can still inflate results. The buffered run excludes 91–100 and 111–120, reducing this risk while also reducing the amount of training and validation data. The one-clip difference cannot isolate the effect of leakage.
+The original split places consecutive takes across train/validation (100 and 101) and validation/test (120 and 121) for all 24 signs. No same-sign training take is immediately adjacent to a test take. Validation affects checkpoint and score selection, so correlated neighbors can still inflate results. The buffered run excludes 91–100 and 111–120, reducing this risk while also reducing the amount of training and validation data. Differences cannot isolate the effect of leakage.
 
 ### How close are test clips to training clips?
 
@@ -69,7 +63,6 @@ For each test clip, take its smallest Euclidean distance to **any** training cli
 
 | Split | Minimum | 5th percentile | Median | 95th percentile | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Original | 0.229 | 0.501 | 1.656 | 4.397 | 7.024 |
 | Buffered | 0.229 | 0.501 | 1.725 | 4.423 | 7.637 |
 
 Neither run had a zero-distance test neighbor or a byte-identical nonempty raw hand frame shared between any two splits. Near-duplicates, shared recording conditions and signer-specific cues can remain. **All clips are from one signer.** Neither split measures generalization to a new signer or an independent session.
@@ -80,7 +73,6 @@ For each test clip, reflect every x coordinate with `1 − x` and exchange hand 
 
 | Model | Original correct | Mirrored without correction | Mirrored with correction | Agreement |
 | --- | ---: | ---: | ---: | ---: |
-| Shipped | 667/714 | 547/714 | 667/714 | 714/714 |
 | Buffered | 666/714 | 534/714 | 666/714 | 714/714 |
 
 This checks reflection and side assignment on existing landmarks. It does not test a left-handed signer, the camera or hand detection on flipped video.
@@ -101,6 +93,10 @@ Run `python -m ml.words.unknown ../dynasl` to reproduce the six runs. Each run r
 | SCHOOL, THANKS, WRONG, YES | 79 / 116 |
 
 This estimates the score rule on filtered clips from the same signer. The original 24-class validation set informed the fixed settings. The six smaller models do not measure the shipped model's false matches on truly new signs, background activity or live cameras. No rejection threshold was tuned on these probes. Practice labels pending tokens **Closest match**. A low score yields **Not recognized, try again.** Open-set recognition remains unresolved.
+
+## External replay
+
+On WLASL clips with held-out signer IDs, the browser specialists with segmentation produced the correct single word on 21/54 clips and a word for 6/13 unfamiliar signs. The private 49-class research model failed its gates and is excluded from the application. [Evaluation protocol, calibration and release decision](EVALUATION.md).
 
 ## Limitations
 
